@@ -193,8 +193,8 @@ body.dk .bottom-nav{background:rgba(26,26,33,.78);border-color:rgba(160,152,240,
 .bottom-nav.lit::before{opacity:1;transition:opacity .16s ease}
 body.dk .bottom-nav::before{background:radial-gradient(120px 78px at var(--lx,50%) var(--ly,130%),rgba(255,255,255,.17),rgba(255,255,255,.05) 46%,transparent 72%)}
 /* （旧 @supports 折射检测已删除：@supports 对 backdrop-filter:url() 存在假阳性——
-   浏览器会声称支持却整条声明作废，导致"折射"静默失效。现改为 JS 实测后加 body.lg-refract，
-   详见文件底部「液态玻璃 v2 光学层」区块。） */
+   浏览器会声称支持却整条声明作废，导致"折射"静默失效。现改为 JS 写入后读回 computed
+   实测，判定通过才挂滤镜，详见文件底部「液态玻璃 v3」脚本。） */
 .bottom-nav .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;color:var(--t2);font-size:11px;transition:color .25s;border:none;background:none;cursor:pointer;position:relative;z-index:1;border-radius:20px;touch-action:none}
 .bottom-nav .nav-item.active{color:var(--p);z-index:4}
 .bottom-nav .nav-item .nav-icon{font-size:21px;line-height:1;transition:transform .3s var(--spring-bounce)}
@@ -244,15 +244,9 @@ body.dk .bottom-nav::before{background:radial-gradient(120px 78px at var(--lx,50
     inset 0 1px 0 rgba(255,255,255,1),
     inset 0 -2px 5px rgba(98,89,214,.10);
 }
-/* —— L3-mini 门控折射：SVG 置换折射只上 Dock 玻璃块这一个元素（~106x52px 小面积）。
-      全页折射已实测掉帧被禁，但小元素成本差两个数量级；且 body.lg-refract-mini 由
-      JS 帧耗时基准实测通过才写入（见 _probeMiniRefract），低端机/掉帧设备自动跳过，
-      跑不动的机器永远停在普通毛玻璃，布局零影响 —— */
-body.lg-refract-mini .nav-indicator,
-body.lg-refract-mini .nav-indicator.dragging{
-  backdrop-filter:url(#lgRefractLite) blur(13px) saturate(145%);
-  -webkit-backdrop-filter:url(#lgRefractLite) blur(13px) saturate(145%);
-}
+/* —— 玻璃块（Dock 内的可拖拽指示器）不单独挂折射：
+      它始终浮在 Dock 内、拖动时每帧都在动，重复采样只会白白吃掉帧预算。
+      折射由 Dock 整体承担（见「液态玻璃 v3」），玻璃块的层次由高光与描边表达 —— */
 body.dk .nav-indicator{background:linear-gradient(160deg,rgba(255,255,255,.30),rgba(226,214,255,.20) 55%,rgba(255,255,255,.26));border-color:rgba(255,255,255,.34);
   box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.46),inset 0 -3px 9px rgba(167,139,250,.26)}
 body.dk .nav-indicator::before{box-shadow:inset 0 0 12px rgba(255,255,255,.25)}
@@ -942,11 +936,12 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 /* 碎银诗歌深色卡（网格视图恢复原深色背景） */
 
 /* ══════════════════════════════════════════════════════════════
-   液态玻璃 v2 光学层（AndroidLiquidGlass SDF 折射）
-   能力三级探测（body class，JS 在 initGlass() 里写入；探测不到的那级规则整块被忽略）：
+   液态玻璃 v3 光学层（SDF 透镜折射）
+   能力三级探测（body class，JS 在 initGlass() / 液态玻璃 v3 脚本里写入）：
      .lg         有 backdrop-filter → 基础液态玻璃（人人可有）
-     .lg-lite    低端机（内存/核心数少）→ 更轻模糊 + 简化折射滤镜
-     .lg-refract JS 实测 backdrop-filter:url(#) 被真正采纳 → SVG 置换折射 + 色散彩边
+     .lg-lite    低端机（内存/核心数少）→ 更轻模糊，不上折射
+     .lg-sdf     折射开启（真·SDF 透镜：背景重采样 + 色散 + 菲涅尔边 + 按压形变）
+     .lg-nosdf   帧耗时门控判定跑不动 → 强制回到普通毛玻璃
    降级说明：任一级不满足时对应规则整体失效，元素回落到上方已定义的
    普通玻璃（半透明底 + blur），宽高/间距/圆角零变化，不会破坏布局。
    ══════════════════════════════════════════════════════════════ */
@@ -956,38 +951,29 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 body:not(.lg){--glass-bg:rgba(255,255,255,.93);--glass-bg-strong:rgba(255,255,255,1);--glass-blur:none}
 body.dk:not(.lg){--glass-bg:rgba(32,32,40,.94);--glass-bg-strong:rgba(44,44,54,.99);--glass-blur:none}
 
-/* —— L3 折射：玻璃后方内容被真实光学扭曲（feTurbulence→feDisplacementMap）
-      + 轻微色散彩边（红蓝通道 ±1.2px 错位后 screen 合成）——
-      与旧版 @supports 的区别：JS 已实测该声明被采纳才加 .lg-refract，
-      不会出现"号称支持、实际整条声明作废"的假阳性（旧版就是这样静默失效的） —— */
-body.lg-refract .top-bar,
-body.lg-refract .bottom-nav,
-body.lg-refract .nav-indicator,
-body.lg-refract .card,
-body.lg-refract .card2,
-body.lg-refract .section-title,
-body.lg-refract .modal,
-body.lg-refract .today-summary,
-body.lg-refract .type-toggle,
-body.lg-refract .profile-card{
-  backdrop-filter:url(#lgRefractFull) var(--glass-blur);
-  -webkit-backdrop-filter:url(#lgRefractFull) var(--glass-blur);
+/* —— L3 折射（构建 #37 重写：真·SDF 透镜折射）——
+   旧实现用 feTurbulence 噪声位移，只是把背景「揉皱」，不是光学折射；且实测在
+   Android WebView 上走超慢合成路径，全页挂满后旗舰机也掉帧（v2.5 已整页禁用）。
+   新实现（见文件末尾「液态玻璃 v3」脚本）：按元素自身尺寸生成超椭圆 SDF 位移图，
+   feDisplacementMap 重采样背景＝真正的透镜折射，再叠三通道色散彩边与菲涅尔描边。
+   滤镜实例由 JS 动态生成并挂到元素的 inline style，所以这里没有写死的 filter id。
+   两处采样黑块的根因已修：
+     ① 位移曲线在元素边界必须归零（t=4u(1-u)），否则边界像素被推去采空区域 → 黑边；
+     ② 滤镜区域必须比元素大一圈（filterUnits=userSpaceOnUse，四周各外扩 25%），
+        区域与元素框等高时，边缘重采样会越界读到透明黑。 */
+body.lg-nosdf .bottom-nav,
+body.lg-nosdf .modal{
+  backdrop-filter:blur(8px) saturate(118%)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(118%)!important;
 }
-body.dk.lg-refract .top-bar{backdrop-filter:url(#lgRefractFull) blur(16px) saturate(140%) brightness(.9);
-  -webkit-backdrop-filter:url(#lgRefractFull) blur(16px) saturate(140%) brightness(.9)}
-body.lg-refract.lg-lite .top-bar,
-body.lg-refract.lg-lite .bottom-nav,
-body.lg-refract.lg-lite .nav-indicator,
-body.lg-refract.lg-lite .card,
-body.lg-refract.lg-lite .card2,
-body.lg-refract.lg-lite .section-title,
-body.lg-refract.lg-lite .modal,
-body.lg-refract.lg-lite .today-summary,
-body.lg-refract.lg-lite .type-toggle,
-body.lg-refract.lg-lite .profile-card{
-  backdrop-filter:url(#lgRefractLite) var(--glass-blur);
-  -webkit-backdrop-filter:url(#lgRefractLite) var(--glass-blur);
-}
+/* 挂上真折射后，玻璃底色必须调透——78% 白底会把折射完全糊掉，又退回毛玻璃。
+   透明度只在这个开关下生效，没通过能力探测/帧门控的设备仍是原来那块白玻璃，布局与对比度不变 */
+body.lg-sdf .bottom-nav{background:rgba(255,255,255,.58)}
+body.dk.lg-sdf .bottom-nav{background:rgba(34,34,46,.52)}
+body.lg-sdf .modal{background:rgba(255,255,255,.8)}
+body.dk.lg-sdf .modal{background:rgba(28,28,38,.74)}
+/* 裁切弹层是全屏黑底取景，挂折射没有意义，用 !important 压掉 JS 写上的 inline 滤镜 */
+body.crop-open .modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
 /* —— 菲涅尔边缘高光轮廓 + 棱镜彩边 ——
    边缘掠射角越亮（菲涅尔），环上叠一点青/品红错位色，模拟玻璃棱边的色散 */
@@ -1172,27 +1158,12 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
 </style>
 </head>
 <body>
-<!-- 液态玻璃折射滤镜（借鉴 GitHub liquid-glass：feTurbulence→feDisplacementMap 像素位移折射，纯端侧零依赖）
-     ① lgRefractFull：折射 + 色散彩边（红蓝通道按 ±1.2px 错位后 screen 合成，模拟棱镜色散）
-     ② lgRefractLite：只做折射，省 6 个滤镜原语，给中低端机用 -->
-<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
-<filter id="lgRefractFull" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-  <feTurbulence type="fractalNoise" baseFrequency="0.008 0.013" numOctaves="2" seed="7" result="noise"/>
-  <feGaussianBlur in="noise" stdDeviation="2.2" result="soft"/>
-  <feDisplacementMap in="SourceGraphic" in2="soft" scale="15" xChannelSelector="R" yChannelSelector="G" result="d"/>
-  <feOffset in="d" dx="-1.2" dy="0" result="ro"/>
-  <feColorMatrix in="ro" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rch"/>
-  <feOffset in="d" dx="1.2" dy="0" result="bo"/>
-  <feColorMatrix in="bo" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bch"/>
-  <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gch"/>
-  <feBlend in="rch" in2="gch" mode="screen" result="rg"/>
-  <feBlend in="rg" in2="bch" mode="screen"/>
-</filter>
-<filter id="lgRefractLite" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-  <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="1" seed="7" result="noise"/>
-  <feGaussianBlur in="noise" stdDeviation="2.4" result="soft"/>
-  <feDisplacementMap in="SourceGraphic" in2="soft" scale="13" xChannelSelector="R" yChannelSelector="G"/>
-</filter>
+<!-- 液态玻璃 v3：SDF 折射滤镜容器（空的，滤镜由 JS 按元素尺寸动态生成）
+     旧版这里放的是 feTurbulence 噪声位移 + 红蓝偏移的「伪折射」，已整体删除：
+     噪声位移不是光学折射，且在 Android WebView 上合成极慢。 -->
+<svg id="lgSdfSvg" width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
+  <!-- 能力实测用的最小滤镜：只有它真实存在，computed 读回的 url() 才有意义 -->
+  <filter id="lgSdfProbe" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="0.5"/></filter>
 </defs></svg>
 <!-- 背景极光：整站玻璃卡片的"液态"底色来源（纯合成层动画，不参与布局） -->
 <div class="bg-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1465,7 +1436,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>没有广告与会员，数据只存在你的设备里。</div>
-        <div class="author-ver">碎银记 v3.0 · 构建 #36</div>
+        <div class="author-ver">碎银记 v3.0 · 构建 #37</div>
       </div>
     </div>
   </div>
@@ -1853,65 +1824,22 @@ const App={
 
   // ===== Page Switching：水平 transform 偏移，页面永不卸载 =====
   PAGE_ORDER:['record','bills','stats','profile'],
-  // ===== 液态玻璃 v2：能力探测 + 光泽注入 =====
-  // 原因：@supports (backdrop-filter:url(#x)) 存在假阳性——浏览器会"声称支持"却把整条声明作废，
-  // 导致折射静默失效、永远只渲染普通毛玻璃。这里改为真实探测（写入 style 后读回 computed 是否仍含 url），
-  // 只有确认被采纳才加 .lg-refract；探测不到的级别人为跳过，整体自动降级、布局零影响。
+  // ===== 液态玻璃：能力分级（构建 #37）=====
+  // 只做 L1/L2 两级能力判定；L3 的折射（SVG SDF 位移 + 三通道色散）交给文件末尾的
+  // 「液态玻璃 v3」脚本，那里有真实能力探测、按尺寸生成滤镜、帧耗时门控与自动降级。
   initGlass(){
     try{
       const b=document.body;
       // L1：必须支持 backdrop-filter（含 -webkit 前缀），否则停在降级态（近实底）
       const sup=(window.CSS&&CSS.supports&&(CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)')));
-      if(!sup){b.classList.remove('lg','lg-lite','lg-refract');return;}
+      if(!sup){b.classList.remove('lg','lg-lite');return;}
       b.classList.add('lg');
-      // L2 低端机：内存或核心数少 → 用更轻的模糊与简化折射滤镜
+      // L2 低端机：内存或核心数少 → 更轻的模糊，且不挂折射
       const mem=navigator.deviceMemory||0;               // 部分浏览器不给此值 → 0 视为不降级
       const cores=navigator.hardwareConcurrency||2;
       if((mem>0&&mem<=2)||cores<=2)b.classList.add('lg-lite');
       else b.classList.remove('lg-lite');
-      // L3 折射（真实探测）
-      if(this._probeRefract())b.classList.add('lg-refract');else b.classList.remove('lg-refract');
-      // L3-mini：启动稳定后再跑帧基准，实测 Dock 玻璃块带 SVG 折射不吃掉帧预算才保留
-      setTimeout(()=>{try{this._probeMiniRefract();}catch(e){}},700);
     }catch(e){/* 探测失败则保持降级态，不影响布局 */}
-  },
-  // 帧基准门控：先测 16 帧基线 → 给 body 加 .lg-refract-mini 再测 16 帧 →
-  // 中位帧耗时多花 >2.2ms 或绝对值超 24ms(≈40fps) 或出现 >200ms 尖刺(切后台) → 撤掉。
-  // 测量期间背景极光动画持续变化，玻璃后内容不是静止的，测出来的是真实合成成本；
-  // 高刷屏帧预算更紧（8.3ms），掉帧会直接体现在中位数跳变上，同样能拦住
-  _probeMiniRefract(){
-    const b=document.body;
-    if(!b.classList.contains('lg')||b.classList.contains('lg-lite'))return;
-    const sample=(n,cb)=>{
-      const ts=[];let last=performance.now(),k=0;
-      const step=t=>{
-        const d=t-last;last=t;
-        if(d>200){cb(null);return;}          // 切后台/被打断 → 数据不可信，放弃
-        ts.push(d);
-        if(++k<n)requestAnimationFrame(step);else cb(ts);
-      };
-      requestAnimationFrame(step);
-    };
-    const med=a=>{const s=[...a].sort((x,y)=>x-y);return s[s.length>>1];};
-    sample(16,base=>{
-      if(!base)return;
-      const b0=med(base);
-      b.classList.add('lg-refract-mini');
-      void b.offsetWidth;
-      sample(16,on=>{
-        if(!on){b.classList.remove('lg-refract-mini');return;}
-        if(med(on)-b0>2.2||med(on)>24)b.classList.remove('lg-refract-mini');
-      });
-    });
-  },
-  // 真实探测：写入 backdrop-filter:url(#lgRefractFull) 后读回 computed，
-  // 只有当结果同时含 url 与 blur 才算被真正采纳（整条被丢弃时 computed 只剩 blur 或 none）
-  _probeRefract(){
-    // v2.5 性能决策：SVG 置换折射在 Android WebView 上走超慢合成路径——探测能"通过"，
-    // 但顶栏/Dock/全部卡片每帧对底下内容做 SVG 卷积，骁龙旗舰也掉帧（用户实测反馈）。
-    // 视觉收益只是玻璃边缘一点扭曲彩边，代价是全局掉帧 → 全页永久禁用。
-    // 折射需求由 L3-mini 承接：只上 Dock 玻璃块小元素，且过帧基准门控（_probeMiniRefract）。
-    return false;
   },
   // ===== 液态玻璃按压（构建 #35）=====
   // 按下按钮/菜单/底部 Tab 时，以手指落点为中心铺开一层玻璃高光 + 扩散光环，宿主同步果冻回弹。
@@ -7419,7 +7347,7 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
    2) 兜底：init 链中途抛错会让链尾的 initNavDrag/initTypeDrag 永远绑不上（Tab 内联 onclick 照常），
       这里独立轮询补齐（内部幂等标记防双绑）。800ms 首 tick 足够快，绑定成功即停 */
 (function(){
-  window.__sliderDiag={ver:36,navBound:false,downN:0,moveN:0,upN:0,heal:0,last:'-',
+  window.__sliderDiag={ver:37,navBound:false,downN:0,moveN:0,upN:0,heal:0,last:'-',
     pDown:0,pTouch:0,pMouse:0,pMove:0,bindErr:''};
   var d=window.__sliderDiag;
   // nav 元素缓存：探针挂在 document capture 上，每个 pointermove 都跑一次 querySelector 是纯浪费
@@ -7447,6 +7375,335 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
     }catch(e){d.bindErr=String(e&&e.message||e);}
     if(tries>=75)clearInterval(t);   // 75 × 0.8s = 60s 后停
   },800);
+})();
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   液态玻璃 v3 —— 真·SDF 透镜折射（构建 #37）
+   ──────────────────────────────────────────────────────────────────────────
+   和「毛玻璃」的区别：毛玻璃只是把背景模糊；这里是把背景像素当作纹理重新采样，
+   按元素自身的超椭圆 SDF（有符号距离场）把边缘像素沿法线方向推挤，等价于一块
+   凸透镜压在页面上——边缘放大压缩、棱边处三通道折射率不同产生色散彩边。
+
+   为什么不用 AGSL / RuntimeShader（豆包提示词里的方案）：
+   碎银记本体是跑在 WebView 里的单文件 HTML，拿不到 Android 的 RuntimeShader。
+   但 SVG 滤镜链在 Chromium/WebView 里就是把「已渲染的背景」当纹理做通用重采样，
+   和 AGSL 的 tint/refraction 是同一套物理：位移图 = 折射方向场，feDisplacementMap =
+   逐像素重采样，feColorMatrix + feBlend = 三通道色散。参数语义也与 AGSL 版一一对应
+   （见下方 TUNE），换成 Compose 组件时可直接照搬这套数值。
+
+   已知问题的处理（对应「采样黑块 / 边界采样异常 / 性能掉帧」）：
+   ① 采样黑块：位移量必须在元素边界处归零。用 t = 4u(1-u)（u = 距边界距离/带宽），
+      边界与带内缘都为 0，边缘像素永远不会被推去采样元素外的空白区域。
+   ② 边界采样：滤镜区域若与元素框等大，重采样会越界读到透明黑。改用
+      filterUnits=userSpaceOnUse，区域四周各外扩 25%；位移图按元素真实框铺满。
+   ③ 掉帧：只给 Dock 与弹层两个小面积元素挂滤镜（顶栏内容滚动时每帧全宽重采样，
+      收益低代价高，明确不挂）；位移图按长边 ≤168px 生成再拉伸；滤镜实例按尺寸缓存；
+      启动后做 30 帧耗时基准，中位数 >26ms 直接撤回普通毛玻璃（body.lg-nosdf）。
+   ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+  'use strict';
+  var NS='http://www.w3.org/2000/svg', XLINK='http://www.w3.org/1999/xlink';
+
+  /* ===== 对外可调参数（整块玻璃的光学与手感都由这里决定）=====
+     n        超椭圆指数：3.2 ≈ 小米 logo 的 squircle，越大越接近方形
+     bandK    折射带厚度 = min(半宽,半高) × bandK，越大玻璃边缘"越厚"
+     bandMax  折射带像素上限，避免大弹层从边缘一直折射到中心
+     scaleK   位移强度 = 带宽 × scaleK（实际最大位移 ≈ scale/2 像素）
+     chroma   三通道色散系数（红/绿/蓝），差值越大彩边越明显 */
+  var TUNE={
+    n:3.2, bandK:.5, bandMax:48, scaleK:2, scaleMin:10, scaleMax:48,
+    chroma:[.93, 1, 1.07], pressBoost:.5, pressMs:360
+  };
+  /* 只给这两个元素挂折射。顶栏也试过：内容从它下面滚过时每帧都要全宽重采样，
+     实测最费帧而视觉收益很弱，所以不挂。
+     注意这里的模糊比普通毛玻璃轻得多（8~10px）：玻璃后景要是糊成一团，
+     折射扭曲就没有可辨认的纹理，只剩下"半透明卡片"——那就退回毛玻璃了。 */
+  var TARGETS=[
+    {sel:'.bottom-nav', bf:'blur(4px) saturate(135%)'},
+    {sel:'.modal',      bf:'blur(10px) saturate(126%)'}
+  ];
+  // 三通道隔离矩阵：R / G / B（alpha 原样保留）
+  var CH=[
+    '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
+    '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
+    '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'
+  ];
+
+  var defs=null, uid=0, cache={}, order=[], on=false, live=false;
+  var diag={v:37, on:false, probe:'', med:0, off:'', filters:0};
+  window.__lgSdf=diag;
+
+  /* ---------- ① 位移图：超椭圆 SDF 场编码成 RGB 贴图 ----------
+     归一化坐标 nx,ny ∈ [-1,1]，f = (|nx|^n+|ny|^n)^(1/n) - 1（<0 在内部）。
+     距离用「一阶近似」换算成真实像素：dist ≈ -f / |∇f|，这样带宽在横竖两个
+     方向上都是同一像素厚度（长条 Dock 的两端不会出现夸张的大范围扭曲）。
+     编码：R = 128 + 法线x · t · 63.5，G 同理；feDisplacementMap 读 (C-0.5)·scale。 */
+  function mapURL(w,h){
+    var k=Math.min(1,168/Math.max(w,h));               // 大元素降分辨率生成，渐变场拉伸无损
+    var W=Math.max(24,Math.round(w*k)), H=Math.max(24,Math.round(h*k));
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    var cx=cv.getContext('2d'), im=cx.createImageData(W,H), d=im.data;
+    var N=TUNE.n, hw=w/2, hh=h/2;
+    var band=Math.min(TUNE.bandMax, Math.min(hw,hh)*TUNE.bandK);
+    for(var y=0;y<H;y++){
+      var ny=((y+.5)-H/2)/(H/2), ay=Math.abs(ny), ayN=Math.pow(ay,N);
+      for(var x=0;x<W;x++){
+        var nx=((x+.5)-W/2)/(W/2), ax=Math.abs(nx);
+        var q=Math.pow(ax,N)+ayN;
+        var f=Math.pow(q,1/N)-1, i=(y*W+x)*4;
+        if(f>=0){ d[i]=128; d[i+1]=128; d[i+2]=128; d[i+3]=255; continue; }
+        // 梯度（像素坐标）：∂f/∂x = q^(1/N-1)·|nx|^(N-1)·sign(nx)/hw
+        var gk=Math.pow(q,1/N-1);
+        var gx=gk*Math.pow(ax,N-1)*(nx<0?-1:1)/hw;
+        var gy=gk*Math.pow(ay,N-1)*(ny<0?-1:1)/hh;
+        var gl=Math.sqrt(gx*gx+gy*gy);
+        var t=0;
+        if(gl>1e-9){
+          var u=Math.min(1,-f/gl/band);                // 距边界距离 / 带宽
+          t=4*u*(1-u);                                 // 边界与带内缘都归零 → 不会采到黑块
+        }
+        d[i]  =128+gx/(gl||1)*t*63.5;
+        d[i+1]=128+gy/(gl||1)*t*63.5;
+        d[i+2]=128; d[i+3]=255;
+      }
+    }
+    cx.putImageData(im,0,0);
+    return cv.toDataURL('image/png');
+  }
+
+  /* ---------- ② 滤镜：feImage(位移图) → 3×feDisplacementMap(色散) → screen 合成 ---------- */
+  function makeFilter(w,h){
+    var hw=w/2, hh=h/2;
+    var band=Math.min(TUNE.bandMax, Math.min(hw,hh)*TUNE.bandK);
+    var base=Math.max(TUNE.scaleMin, Math.min(TUNE.scaleMax, band*TUNE.scaleK));
+    var id='lgSdf'+(++uid);
+    var f=document.createElementNS(NS,'filter');
+    f.setAttribute('id',id);
+    // 关键：区域比元素大一圈，边缘重采样才有背景可用（否则读透明黑 = 黑边）
+    f.setAttribute('filterUnits','userSpaceOnUse');
+    f.setAttribute('primitiveUnits','userSpaceOnUse');
+    f.setAttribute('x',-w*.25); f.setAttribute('y',-h*.25);
+    f.setAttribute('width',w*1.5); f.setAttribute('height',h*1.5);
+    f.setAttribute('color-interpolation-filters','sRGB');
+
+    var img=document.createElementNS(NS,'feImage');
+    img.setAttribute('x',0); img.setAttribute('y',0);
+    img.setAttribute('width',w); img.setAttribute('height',h);
+    img.setAttribute('preserveAspectRatio','none');
+    img.setAttribute('result','m');
+    var url=mapURL(w,h);
+    img.setAttribute('href',url);
+    img.setAttributeNS(XLINK,'xlink:href',url);
+    f.appendChild(img);
+
+    var ds=[];
+    for(var i=0;i<3;i++){
+      var dm=document.createElementNS(NS,'feDisplacementMap');
+      dm.setAttribute('in','SourceGraphic');
+      dm.setAttribute('in2','m');
+      dm.setAttribute('scale',(base*TUNE.chroma[i]).toFixed(2));
+      dm.setAttribute('xChannelSelector','R');
+      dm.setAttribute('yChannelSelector','G');
+      dm.setAttribute('result','d'+i);
+      f.appendChild(dm); ds.push(dm);
+      var cm=document.createElementNS(NS,'feColorMatrix');
+      cm.setAttribute('in','d'+i);
+      cm.setAttribute('type','matrix');
+      cm.setAttribute('values',CH[i]);
+      cm.setAttribute('result','c'+i);
+      f.appendChild(cm);
+    }
+    var b1=document.createElementNS(NS,'feBlend');
+    b1.setAttribute('in','c0'); b1.setAttribute('in2','c1');
+    b1.setAttribute('mode','screen'); b1.setAttribute('result','rg');
+    var b2=document.createElementNS(NS,'feBlend');
+    b2.setAttribute('in','rg'); b2.setAttribute('in2','c2');
+    b2.setAttribute('mode','screen');
+    f.appendChild(b1); f.appendChild(b2);
+
+    defs.appendChild(f);
+    diag.filters++;
+    return {id:id, w:w, h:h, base:base, ds:ds, el:f};
+  }
+
+  /* ---------- ③ 挂载：把滤镜接到元素的 backdrop-filter 链尾 ----------
+     顺序很重要：blur 必须在 url() 之前。先模糊再折射，色散彩边才不会被二次模糊糊掉。 */
+  function attach(el, bf){
+    var w=el.offsetWidth|0, h=el.offsetHeight|0;
+    if(w<60||h<26)return;                       // 太小没有视觉收益，直接跳过
+    var cur=el.__lgSdf;
+    if(cur&&cur.w===w&&cur.h===h)return;         // 尺寸没变，复用
+    var key=w+'x'+h, rec=cache[key];
+    if(!rec){ rec=makeFilter(w,h); cache[key]=rec; order.push(key); }
+    el.__lgSdf=rec;
+    el.classList.add('lg-sdf-el');
+    var v=bf+' url(#'+rec.id+')';
+    el.style.webkitBackdropFilter=v;
+    el.style.backdropFilter=v;
+    trim();
+  }
+  // 缓存按尺寸复用；只有「当前没有元素在用」的滤镜才允许淘汰
+  function trim(){
+    if(order.length<=4)return;
+    var used={}, i;
+    var els=document.querySelectorAll('.lg-sdf-el');
+    for(i=0;i<els.length;i++)if(els[i].__lgSdf)used[els[i].__lgSdf.id]=1;
+    for(i=0;i<order.length&&order.length>4;i++){
+      var k=order[i], r=cache[k];
+      if(!r||used[r.id])continue;
+      if(r.el&&r.el.parentNode)r.el.parentNode.removeChild(r.el);
+      delete cache[k]; order.splice(i,1); i--; diag.filters--;
+    }
+  }
+
+  function applyAll(){
+    if(!on)return;
+    for(var i=0;i<TARGETS.length;i++){
+      var t=TARGETS[i], ns=document.querySelectorAll(t.sel);
+      for(var j=0;j<ns.length;j++){
+        var el=ns[j];
+        if(el.__lgSdf)continue;
+        // 弹层默认 display:none，没显示时尺寸为 0，量不出滤镜区域
+        if(t.sel==='.modal'){
+          if(el.offsetWidth<60||el.offsetHeight<26)continue;
+          // 弹层带 300ms 入场缩放动画，动画期间挂滤镜会连做十几帧全屏重采样 → 卡一下。
+          // 等它落定再挂，尺寸也才是最终尺寸。
+          if(!el.__lgWait){
+            el.__lgWait=1;
+            (function(e){ setTimeout(function(){ e.__lgWait=0; if(on&&e.isConnected)attach(e,t.bf); },420); })(el);
+          }
+          continue;
+        }
+        attach(el,t.bf);
+      }
+    }
+  }
+
+  /* ---------- ④ 按压形变：按下的瞬间把位移量沿弹簧曲线放大再回落 ----------
+     只作用于 Dock：弹层里都是按钮，整块形变会让人以为点错了东西。
+     形变通过改写 feDisplacementMap 的 scale 实现——玻璃"被压得更鼓"，松手弹回。 */
+  var pressed=null, raf=0;
+  function setBoost(rec,v){
+    if(!rec)return;
+    for(var i=0;i<3;i++)
+      rec.ds[i].setAttribute('scale',(rec.base*TUNE.chroma[i]*(1+TUNE.pressBoost*v)).toFixed(2));
+  }
+  function springTo(rec,to){
+    if(!rec)return;
+    if(raf)cancelAnimationFrame(raf);
+    var from=rec.v||0, t0=performance.now(), dur=TUNE.pressMs;
+    (function step(t){
+      var p=Math.min(1,(t-t0)/dur);
+      // 去程用阻尼弹簧（略有过冲），回程用缓出，手感是"按下鼓、松手弹回"
+      var e=to>from?(1-Math.pow(2,-9*p)*Math.cos(p*Math.PI*2.2)):(1-Math.pow(1-p,3));
+      rec.v=from+(to-from)*e;
+      if(p>=1)rec.v=to;
+      setBoost(rec,rec.v);
+      if(p<1&&rec.el&&rec.el.ownerDocument)raf=requestAnimationFrame(step);
+      else{raf=0;if(rec.v===0)setBoost(rec,0);}
+    })(performance.now());
+  }
+  document.addEventListener('pointerdown',function(e){
+    if(!on||!live)return;
+    var el=e.target;
+    while(el&&el!==document&&!(el.__lgSdf&&el.classList&&el.classList.contains('bottom-nav')))el=el.parentNode;
+    if(!el||el===document)return;
+    pressed=el; diag.pressed=(diag.pressed||0)+1; springTo(el.__lgSdf,1);
+  },true);
+  function release(){
+    if(!pressed)return;
+    var rec=pressed.__lgSdf; pressed=null; springTo(rec,0);
+  }
+  document.addEventListener('pointerup',release,true);
+  document.addEventListener('pointercancel',release,true);
+
+  /* ---------- ⑤ 帧耗时门控：跑不动就整体退回普通毛玻璃 ---------- */
+  function off(reason){
+    if(!on)return;
+    on=false; diag.on=false; diag.off=reason;
+    document.body.classList.remove('lg-sdf');
+    document.body.classList.add('lg-nosdf');
+    var els=document.querySelectorAll('.lg-sdf-el');
+    for(var i=0;i<els.length;i++){
+      els[i].style.backdropFilter=''; els[i].style.webkitBackdropFilter='';
+      els[i].classList.remove('lg-sdf-el'); els[i].__lgSdf=null;
+    }
+    for(var k in cache){ if(cache[k].el&&cache[k].el.parentNode)cache[k].el.parentNode.removeChild(cache[k].el); }
+    cache={}; order=[]; diag.filters=0;
+  }
+  function measure(cb){
+    var ts=[], last=performance.now(), n=0;
+    (function step(t){
+      var dt=t-last; last=t;
+      if(dt>0&&dt<120)ts.push(dt);              // >120ms 的多半是切后台/截图/解码，直接丢弃
+      if(++n<32)requestAnimationFrame(step);
+      else{
+        if(ts.length<12){cb(0);return;}         // 样本太少不做判断，宁可先留着
+        ts.sort(function(a,b){return a-b});
+        cb(ts[ts.length>>1]);
+      }
+    })(performance.now());
+  }
+  function guard(){
+    if(!on)return;
+    if(navigator.webdriver)return;              // 自动化测试跑在软件渲染里，必然慢，不能据此判死
+    measure(function(med){
+      if(!on)return;
+      diag.med=Math.round(med*10)/10;
+      if(med<=26)return;
+      // 一次超标不算数（可能刚好在滚动/切页/解码图片），隔 1.5s 复测仍超标才撤
+      setTimeout(function(){ measure(function(m2){ if(on&&m2>26)off('frame-guard'); }); },1500);
+    });
+  }
+
+  /* ---------- ⑥ 启动：能力实测 → 生成滤镜 → 观察 DOM 变化 ---------- */
+  function observe(){
+    var timer=0;
+    var kick=function(ms){ clearTimeout(timer); timer=setTimeout(function(){applyAll();trim();},ms); };
+    try{
+      new MutationObserver(function(){ kick(180); }).observe(document.body,{childList:true,subtree:true});
+    }catch(e){}
+    window.addEventListener('resize',function(){kick(260)});
+    window.addEventListener('orientationchange',function(){kick(400)});
+  }
+  function start(){
+    var svg=document.getElementById('lgSdfSvg');
+    if(!svg)return;
+    defs=svg.querySelector('defs');
+    if(!defs){ defs=document.createElementNS(NS,'defs'); svg.appendChild(defs); }
+    document.body.classList.add('lg-sdf');
+    on=true; live=true; diag.on=true;
+    applyAll();
+    observe();
+    // 首屏渲染 + 空闲渲染（我的页/成就页）都结束后再量，避免把启动开销算到玻璃头上
+    setTimeout(guard,2500);
+  }
+  var tries=0;
+  function boot(){
+    var b=document.body;
+    if(!b||!b.classList||!b.classList.contains('lg')){
+      if(++tries<25)return setTimeout(boot,120);   // initGlass 还没写入能力等级，稍后再试
+      return;
+    }
+    if(b.classList.contains('lg-lite')){ diag.off='low-end'; return; }   // 低端机不挂折射
+    // 真实能力实测：Chromium 的 @supports 会对 backdrop-filter:url() 假阳性，
+    // 必须写入后读回 computed，确认 url(...) 真的还在，才算被内核采纳
+    if(!(window.CSS&&CSS.supports))return;
+    if(!CSS.supports('backdrop-filter','url(#lgSdfProbe)')&&
+       !CSS.supports('-webkit-backdrop-filter','url(#lgSdfProbe)')){ diag.off='unsupported'; return; }
+    var probe=document.createElement('div');
+    probe.style.cssText='position:absolute;left:-9999px;top:0;width:8px;height:8px;'+
+      'backdrop-filter:url(#lgSdfProbe);-webkit-backdrop-filter:url(#lgSdfProbe)';
+    document.body.appendChild(probe);
+    var got=(getComputedStyle(probe).backdropFilter||getComputedStyle(probe).webkitBackdropFilter||'');
+    probe.parentNode.removeChild(probe);
+    diag.probe=got;
+    if(got.indexOf('url')<0){ diag.off='probe-false-positive'; return; }
+    start();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,80)},{once:true});
+  else setTimeout(boot,80);
 })();
 </script>
 </body>

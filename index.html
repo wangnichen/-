@@ -444,7 +444,7 @@ body.dk .backfill-btn{background:rgba(255,255,255,.1);color:#ffc107}
 
 /* 列表只叠一层毛玻璃：1500 行各带 backdrop-filter 会生成 1500 个模糊层，滚动直接掉到 5fps */
 .bill-list{display:flex;flex-direction:column;gap:8px}
-.bill-item{display:flex;align-items:center;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);gap:12px;transition:transform var(--t-normal) var(--spring-entrance),background .2s;box-shadow:var(--shadow);animation:staggerFadeUp .4s var(--spring-entrance) both;content-visibility:auto;contain-intrinsic-size:auto 45px}
+.bill-item{display:flex;align-items:center;padding:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);gap:12px;transition:transform var(--t-normal) var(--spring-entrance),background .2s;box-shadow:var(--shadow);animation:staggerFadeUp .4s var(--spring-entrance) both;content-visibility:auto;contain-intrinsic-size:auto 68px}
 .bill-item:active{background:var(--card2);transform:scale(.98)}
 @keyframes billIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 /* 注意：这里不能加 will-change——列表上千行时每行一个 emoji 会生成上千个合成层，滚动显存暴涨；
@@ -1465,7 +1465,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>没有广告与会员，数据只存在你的设备里。</div>
-        <div class="author-ver">碎银记 v3.0 · 构建 #35</div>
+        <div class="author-ver">碎银记 v3.0 · 构建 #36</div>
       </div>
     </div>
   </div>
@@ -1780,7 +1780,10 @@ const App={
     this.updateDateTime();
     var self=this;
     self._dtTimer=setInterval(function(){self.updateDateTime()},1000);
-    setTimeout(function(){self.renderProfile();self.renderAchievements();},250);
+    // 我的页/成就页不在首屏：用空闲时间渲染（4 页并存的 DOM 交给浏览器找空档），
+    // 不支持 requestIdleCallback 的旧内核回退 300ms 定时
+    const idle=window.requestIdleCallback?function(fn){requestIdleCallback(fn,{timeout:1200})}:function(fn){setTimeout(fn,300)};
+    idle(function(){self.renderProfile();self.renderAchievements();});
     // 启动公告
     this._showWelcome();
     // 【构建 #22】启动阶段不再做任何 AI 预热。
@@ -2005,6 +2008,8 @@ const App={
         p.classList.toggle('far',Math.abs(this.PAGE_ORDER.indexOf(key)-idx)>1);
       });
     }
+    // 切页后激活页变了：清掉顶栏滚动状态的缓存，强制下一帧重新判断
+    this._activePage=null;this._topScrolled=null;
     // 更新 dock 激活态
     document.querySelectorAll('.bottom-nav .nav-item').forEach(n=>n.classList.remove('active'));
     const activeItem=document.querySelector('.nav-item[data-page="'+page+'"]');
@@ -2024,10 +2029,14 @@ const App={
   },
   // 滚动超过一丁点就把顶栏玻璃变实（内容浮在顶栏下方时更通透、层次更清楚）
   syncTopBar(){
-    const p=document.querySelector('.page.active');
-    const scrolled=!!p&&p.scrollTop>8;
-    const t=document.querySelector('.top-bar');
-    if(t)t.classList.toggle('scrolled',scrolled);
+    // 滚动高频路径：缓存元素与上次状态，避免每次滚动都 querySelector + 重复写 class
+    const p=this._activePage||(this._activePage=document.querySelector('.page.active'));
+    const t=this._topBar||(this._topBar=document.querySelector('.top-bar'));
+    if(!p||!t)return;
+    const scrolled=p.scrollTop>8;
+    if(scrolled===this._topScrolled)return;
+    this._topScrolled=scrolled;
+    t.classList.toggle('scrolled',scrolled);
   },
   // 启动左右滑动切换：手指水平 swipe 实时移动页面 + 紫色指示器跟随
   initSwipe(){
@@ -2918,7 +2927,13 @@ const App={
   },
   // 未选分类返回空占位（icon/名称都为空），调用方据此不显示任何分类信息；
   // 历史数据里合法存在的 'other'（用户主动选了「其他」）仍按真实分类显示
-  getCatData(k){if(!k)return {k:'',n:'',i:'',c:'#8e8e93',bg:'transparent'};return CATS.find(c=>c.k===k)||CATS.find(c=>c.k==='other')},
+  getCatData(k){
+    if(!k)return {k:'',n:'',i:'',c:'#8e8e93',bg:'transparent'};
+    // 分类表是静态常量：建一次索引，避免每条记录都线性 find（账单列表长时是 O(n×分类数)）
+    let m=this._catIdx;
+    if(!m){m=this._catIdx={};CATS.forEach(c=>{m[c.k]=c});}
+    return m[k]||m.other||CATS.find(c=>c.k==='other');
+  },
   // 按分类汇总金额：未分类（cat 为空）的记录不进入分类统计，
   // 这样饼图/排行/时光/星图/AI报告里都不会出现"其他"或空白分类
   sumByCat(list){
@@ -7404,7 +7419,7 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
    2) 兜底：init 链中途抛错会让链尾的 initNavDrag/initTypeDrag 永远绑不上（Tab 内联 onclick 照常），
       这里独立轮询补齐（内部幂等标记防双绑）。800ms 首 tick 足够快，绑定成功即停 */
 (function(){
-  window.__sliderDiag={ver:35,navBound:false,downN:0,moveN:0,upN:0,heal:0,last:'-',
+  window.__sliderDiag={ver:36,navBound:false,downN:0,moveN:0,upN:0,heal:0,last:'-',
     pDown:0,pTouch:0,pMouse:0,pMove:0,bindErr:''};
   var d=window.__sliderDiag;
   // nav 元素缓存：探针挂在 document capture 上，每个 pointermove 都跑一次 querySelector 是纯浪费

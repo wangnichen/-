@@ -20,7 +20,7 @@
 - 用户真正的问题是「我这个月到底一共花了多少」——答案分散在 3~5 个互不通信的 App 里，**没有任何一家有动机和权限去汇总竞争对手的数据**。
 - 所以能回答这个问题的，只有用户自己，或一个**中立、本地、不依赖平台授权的第三方工具**——这正是碎银记。
 
-碎银记的做法是走平台官方出口（账单导出），在本机解析、汇总、决策，数据不出手机。产品上体现为**跨平台账本**与**年度账单**：一屏看到微信、支付宝、手动三类支出的合计与占比——这是任何单一支付 App 都给不出的数字。完整说明见 [跨平台记账的价值](跨平台记账的价值说明.md)。
+碎银记的做法是走平台官方出口（账单导出），在本机解析、汇总、决策，数据不出手机。产品上体现为**跨平台账本**与**年度账单**：一屏看到微信、支付宝、手动三类支出的合计与占比——这是任何单一支付 App 都给不出的数字。完整说明见 [跨平台记账的价值](docs/跨平台记账的价值说明.md)。
 
 ## 功能一览
 
@@ -44,13 +44,14 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | Release 附件 `SuiYinJi_v3.0.apk` | versionCode 32，内置端侧模型，约 487MB |
+| Android 安装包 | Release 附件 `SuiYinJi_v3.0.apk` | versionCode 36，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
-| 开发过程记录 | [`PROMPT_HISTORY.md`](PROMPT_HISTORY.md) | 5 条完整链：需求快照 → 方案 → 纠偏 → 落地 → 实测 |
+| 开发过程记录 | [`docs/PROMPT_HISTORY.md`](docs/PROMPT_HISTORY.md) | 5 条完整链：需求快照 → 方案 → 纠偏 → 落地 → 实测 |
 | 版本记录 | [`CHANGELOG.md`](CHANGELOG.md) | 每轮改动的现象、根因、修复与实测结论 |
 | 技术文档 | [`docs/碎银记_技术文档_v3.0.pdf`](docs/碎银记_技术文档_v3.0.pdf) | 14 页：架构、核心实现、端侧 AI、工程质量、可复现性 |
+| 技术大纲 | [`docs/TECH_DOC_OUTLINE.md`](docs/TECH_DOC_OUTLINE.md) | 技术文档的章节结构与要点提纲 |
 | 作品介绍文档 | [`docs/碎银记_作品介绍文档.docx`](docs/碎银记_作品介绍文档.docx) | 项目定位、亮点、技术要点与界面截图 |
-| 演示脚本 | [`VIDEO_STORYBOARD.md`](VIDEO_STORYBOARD.md) | 分镜与解说词，约 8 分钟 |
+| 演示脚本 | [`docs/VIDEO_STORYBOARD.md`](docs/VIDEO_STORYBOARD.md) | 分镜与解说词，约 8 分钟 |
 
 ## 10 分钟复现指南
 
@@ -58,7 +59,7 @@
 
 ```bash
 git clone <本仓库地址>
-cd expense-tracker
+cd sui-yin-ji
 python3 -m http.server 8080
 # 浏览器打开 http://localhost:8080
 ```

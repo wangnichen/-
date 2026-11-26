@@ -57,7 +57,7 @@
   --bg:#F2F2F7;--card:#FFFFFF;--card2:#F7F7FA;
   --text:#1D1D1F;--t2:#86868B;--t3:#AEAEB2;
   --red:#FF3B30;--green:#34C759;--blue:#007AFF;--orange:#FF9500;
-  --border:#E6E4F2;--r:16px;--g1:linear-gradient(135deg,#6259D6,#8B7BE8);
+  --border:#E6E4F2;--r:18px;--g1:linear-gradient(135deg,#6259D6,#8B7BE8);
   --shadow:0 1px 2px rgba(16,16,32,.04),0 6px 20px rgba(16,16,32,.045);--safe:env(safe-area-inset-bottom,20px);
   /* ===== 液态玻璃·紫曜主题（参考 AndroidLiquidGlass SDF 折射） ===== */
   --glass-bg:rgba(112,106,210,.075);          /* 淡紫基底：比 #31 略强，让玻璃透出主题色 */
@@ -402,6 +402,11 @@ body.dk .amount-input-wrap input::placeholder{color:#48484C}
 .cat-item:active,.cat-item.selected{background:var(--glass-bg-strong);border-color:var(--p);transform:scale(.95);box-shadow:0 2px 12px rgba(98,89,214,.15)}
 @keyframes catIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 .cat-item .cat-name{font-size:11px;color:var(--t2);font-weight:500}
+/* 备注快捷联想：按当前分类展示最近用过的备注，点一下即填入，减少重复输入 */
+.note-suggest{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}
+.note-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;font-size:12px;color:var(--t2);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:16px;cursor:pointer;transition:all .18s var(--spring-soft);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-chip:active{background:var(--glass-bg-strong);border-color:var(--p);color:var(--text);transform:scale(.94)}
+
 
 .row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
 .row label{font-size:14px;color:var(--t2);white-space:nowrap;min-width:40px}
@@ -1125,6 +1130,45 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
 .confirm-ok{background:var(--red);color:#fff}
 .confirm-ok:active,.confirm-cancel:active{opacity:.8}
 
+/* ===== 液态玻璃按压层（构建 #35）：按下处像果冻一样化开 =====
+   思路参考 AndroidLiquidGlass / LiquidGlassUI 的「折射高光 + 菲涅尔边 + 弹性形变」，
+   在 WebView 中用「按压点径向高光 + 扩散光环 + 果冻回弹」还原按下时玻璃化开的手感。
+   动画只走 transform/opacity（合成层），最多同时 3 个；低端机去掉模糊只留高光 */
+#lgJellyLayer{position:fixed;inset:0;z-index:9995;pointer-events:none;overflow:hidden;contain:strict}
+/* 关键修复：不使用 backdrop-filter。它会把玻璃下方的文字一起模糊，造成"按下就糊"的观感。
+   玻璃质感改由低透明度径向高光 + 细描边承担，文字始终清晰。 */
+.lg-jelly{position:absolute;border-radius:var(--jbr,14px);pointer-events:none;opacity:0;
+  background:
+    radial-gradient(130px 130px at var(--jx,50%) var(--jy,50%),rgba(255,255,255,.34),rgba(255,255,255,.10) 46%,rgba(255,255,255,0) 72%),
+    radial-gradient(90px 90px at var(--jx,50%) var(--jy,50%),rgba(139,123,232,.16),rgba(139,123,232,.05) 52%,rgba(139,123,232,0) 78%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 0 0 1px rgba(255,255,255,.34);
+  transform-origin:var(--jx,50%) var(--jy,50%);will-change:transform,opacity}
+.lg-jelly i{position:absolute;left:var(--jx,50%);top:var(--jy,50%);width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.40),rgba(150,136,240,.14) 46%,rgba(150,136,240,0) 72%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.28) inset;opacity:0}
+body.dk .lg-jelly{background:
+    radial-gradient(130px 130px at var(--jx,50%) var(--jy,50%),rgba(255,255,255,.20),rgba(255,255,255,.05) 48%,rgba(255,255,255,0) 74%),
+    radial-gradient(90px 90px at var(--jx,50%) var(--jy,50%),rgba(169,155,245,.22),rgba(169,155,245,.06) 52%,rgba(169,155,245,0) 80%)}
+body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba(169,155,245,.16) 46%,rgba(169,155,245,0) 74%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.16) inset}
+@media (prefers-reduced-motion:reduce){#lgJellyLayer{display:none!important}}
+
+/* ===== 小米式 squircle 圆角（超椭圆 R 角） =====
+   参考 Xiaomi 新 logo：超椭圆在转角处的过渡更连续、更"鼓"，比普通圆角矩形更圆润耐看。
+   corner-shape 在 Chromium 139+ 生效；不支持的设备自动保持普通圆角，布局与性能均无副作用。
+   圆形元素（头像、圆形按钮）不参与，避免 50% 半径被改写。 */
+@supports (corner-shape:squircle){
+  .card,.card2,.bottom-nav,.bottom-nav::before,.bottom-nav::after,
+  .type-toggle,.type-toggle .tt-slider,.type-toggle button,
+  .btn-primary,.quick-amounts button,.cat-item,.today-summary,.profile-card,
+  .ai-entry,.search-box,.filter-tag,.bill-item,.goal-item,.tips-box,
+  .note-chip,.time-badge,.ach-item,.ai-tile,.insight-card,.widget-box,
+  .modal,.modal-overlay>div,.sheet,.toast,.quick-item,.menu-item,.btn-sm,
+  .widget-manage-btn,.widget-view-toggle,.wm-switch,.calendar-cell,.day-detail-cat{
+    corner-shape:squircle;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1222,6 +1266,7 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
         <label>备注</label>
         <input type="text" id="inputNote" placeholder="添加备注..." maxlength="50">
       </div>
+      <div class="note-suggest" id="noteSuggest" style="display:none"></div>
       <div class="mood-selector" id="moodSelector">
         <button data-mood="happy" onclick="App.setMood('happy')">😊 值得</button>
         <button data-mood="neutral" onclick="App.setMood('neutral')">😐 一般</button>
@@ -1418,10 +1463,9 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
         <span class="menu-icon">🌗</span><span class="menu-text">深色模式</span><span style="font-size:12px;color:var(--t3);margin-left:8px" id="darkModeLabel">浅色</span><span class="menu-arrow">›</span>
       </div>
       <div class="author-card">
-        <div class="author-name">🎓 我不要芒果</div>
-        <div class="author-bio" style="line-height:1.7;color:var(--t2)">计算机科学与技术专业在读，<br>一个人写的纯本地记账工具。<br>没有广告与会员，数据只存在你的设备里。</div>
-        <div class="author-ver">碎银记 v3.0 · 构建 #32 · 持续更新中</div>
-        <div id="sliderDiagLine" style="font-size:11px;color:var(--t3);margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.6"></div>
+        <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
+        <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>没有广告与会员，数据只存在你的设备里。</div>
+        <div class="author-ver">碎银记 v3.0 · 构建 #35</div>
       </div>
     </div>
   </div>
@@ -1718,6 +1762,7 @@ const App={
     // 液态玻璃 v2：能力探测（决定 .lg/.lg-lite/.lg-refract）
     // 必须在 switchPage() 之前跑——switchPage 会切 .active，而光泽动画挂在 .active 上
     this.initGlass();
+    this.initLiquidPress();
     // Tips
     this.tipIdx=Math.floor(Math.random()*TIPS.length);
     document.getElementById('tipsText').textContent=TIPS[this.tipIdx];
@@ -1759,9 +1804,8 @@ const App={
 
         '<div style="background:linear-gradient(135deg,rgba(98,89,214,.08),rgba(139,128,230,.08));border-radius:14px;padding:13px 14px;margin-bottom:12px;border:1px solid rgba(98,89,214,.12)">'+
         '<div style="font-size:13px;line-height:1.9">'+
-        '我是 <b style="color:var(--p)">我不要芒果</b> 🥭<br>'+
-        '大一计算机科学与技术专业在读，<br>'+
-        '用 Trae + DeepSeek 打磨出这个小工具。<br>'+
+        '我是 <b style="color:var(--p)">三江学院</b> 计算机科学与技术专业的<br>'+
+        '大一学生，用 Trae + DeepSeek 打磨出这个小工具。<br>'+
         '没有广告，没有会员，不卖数据——<br>'+
         '所有碎银只住在你的手机里 🏠<br>'+
         '愿它陪你把日子过得明明白白 🌱'+
@@ -1787,11 +1831,11 @@ const App={
         '</div></div>'+
 
         '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:11px 13px;margin-bottom:12px;border:1px solid rgba(98,89,214,.15)">'+
-        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v3.0 大版本更新</div>'+
+        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v3.0 持续打磨</div>'+
         '<div style="font-size:12px;line-height:2;color:var(--t2)">'+
+        '🧊 液态玻璃 · 按下去像果冻一样化开<br>'+
         '🩺 AI三师会诊 · 三位AI医生联合问诊<br>'+
-        '💰 预算管家 · 月末预测+今日可花额度<br>'+
-        '🛡 全面加固 · 老机型稳定性大幅提升'+
+        '⚡ 更轻更快 · 精简资源，启动与滑动更顺'+
         '</div></div>'+
 
         '<div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.7;padding:2px 0 6px">'+
@@ -1865,6 +1909,72 @@ const App={
     // 视觉收益只是玻璃边缘一点扭曲彩边，代价是全局掉帧 → 全页永久禁用。
     // 折射需求由 L3-mini 承接：只上 Dock 玻璃块小元素，且过帧基准门控（_probeMiniRefract）。
     return false;
+  },
+  // ===== 液态玻璃按压（构建 #35）=====
+  // 按下按钮/菜单/底部 Tab 时，以手指落点为中心铺开一层玻璃高光 + 扩散光环，宿主同步果冻回弹。
+  // 全部走 transform/opacity（合成层），不触发布局；最多保留 3 个节点，低端机自动去掉模糊。
+  initLiquidPress(){
+    try{
+      if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+      if(document.getElementById('lgJellyLayer'))return;
+      const layer=document.createElement('div');
+      layer.id='lgJellyLayer';
+      document.body.appendChild(layer);
+      const SEL='.btn-primary,.quick-amounts button,.menu-item,.nav-item,.nav-indicator,.cat-btn,.type-opt,.chip,.quick-item,.fab,.btn-icon,.ai-entry,.card-click,.lg-press';
+      const match=el=>el&&el.nodeType===1&&el.matches&&el.matches(SEL);
+      const MAX=3;let last=0;
+      document.addEventListener('pointerdown',e=>{
+        if(e.pointerType==='mouse'&&e.button!==0)return;
+        let host=e.target;
+        while(host&&host!==document&&!match(host))host=host.parentNode;
+        if(!host||host===document)return;
+        const now=performance.now();
+        if(now-last<45)return;last=now;
+        const r=host.getBoundingClientRect();
+        if(r.width<28||r.height<28||r.bottom<0||r.top>window.innerHeight)return;
+        const cs=getComputedStyle(host);
+        const br=parseFloat(cs.borderTopLeftRadius)||12;
+        const x=Math.min(Math.max(e.clientX-r.left,0),r.width);
+        const y=Math.min(Math.max(e.clientY-r.top,0),r.height);
+        const j=document.createElement('div');
+        j.className='lg-jelly';
+        j.style.left=r.left+'px';j.style.top=r.top+'px';
+        j.style.width=r.width+'px';j.style.height=r.height+'px';
+        j.style.setProperty('--jbr',br+'px');
+        j.style.setProperty('--jx',x+'px');
+        j.style.setProperty('--jy',y+'px');
+        const ring=document.createElement('i');
+        j.appendChild(ring);
+        layer.appendChild(j);
+        while(layer.children.length>MAX)layer.removeChild(layer.firstChild);
+        const dur=Math.max(360,Math.min(560,320+Math.max(r.width,r.height)*.42));
+        // 玻璃从落点轻轻化开：快速铺满 → 极轻过冲 → 回稳 → 淡出（克制，不糊字）
+        const anim=j.animate([
+          {opacity:0,transform:'scale(.72)'},
+          {opacity:1,transform:'scale(1.015)',offset:.4},
+          {opacity:1,transform:'scale(1)'}
+        ],{duration:dur*.7,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+        anim.onfinish=()=>{
+          const out=j.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out',fill:'forwards'});
+          out.onfinish=()=>j.remove();
+        };
+        // 扩散光环：缩小、变淡、收束更快，只留一点"水波"意味
+        ring.animate([
+          {opacity:.5,transform:'scale(.16)'},
+          {opacity:.22,transform:'scale(.62)',offset:.55},
+          {opacity:0,transform:'scale(1.06)'}
+        ],{duration:dur*.9,easing:'cubic-bezier(.16,1,.3,1)'});
+        // 宿主果冻挤压：轻微回弹，用独立 scale 属性，不覆盖元素自身 transform
+        try{
+          host.animate([
+            {scale:'1'},
+            {scale:'.982',offset:.3},
+            {scale:'1.006',offset:.64},
+            {scale:'1'}
+          ],{duration:360,easing:'cubic-bezier(.34,1.4,.64,1)'});
+        }catch(_){}
+      },{passive:true,capture:true});
+    }catch(e){/* 动画不可用则静默降级，不影响任何功能 */}
   },
   switchPage(page){
     if(this.curPage!==page)this.haptic('tab');
@@ -2281,6 +2391,7 @@ const App={
     tg._dragBound=true;
     let dragging=false,moved=false,startX=0,basePx=0,curPx=0,slW=0,target=null,lastX=0;
     let downAt=0,lastTouchEnd=0;
+    let lastMoveT=0,vel=0;   // 甩动判定：lastMoveT=上次移动时间戳，vel=平滑后的水平速度(px/ms)
     const blockClick=ev=>{ev.stopPropagation();ev.preventDefault();};
     const onDown=x=>{
       if(dragging){
@@ -2289,7 +2400,7 @@ const App={
         dragging=false;
         sl.classList.remove('dragging');sl.style.transform='';
       }
-      dragging=true;moved=false;downAt=Date.now();target=null;
+      dragging=true;moved=false;downAt=Date.now();target=null;lastMoveT=0;vel=0;
       sl.classList.remove('jelly');
       sl.classList.add('dragging');
       startX=x;lastX=x;
@@ -2301,7 +2412,10 @@ const App={
     const onMove=(x,ev)=>{
       if(!dragging)return;
       downAt=Date.now();   // 活跃续命
-      if(x===lastX)return; // 同坐标多流重复派发去重
+      if(x===lastX){lastMoveT=performance.now();return;} // 同坐标多流重复派发去重（顺带刷新时间戳）
+      const _now=performance.now();
+      if(lastMoveT){const _dt=_now-lastMoveT;if(_dt>1){const _iv=(x-lastX)/_dt;vel=vel*0.55+_iv*0.45;}} // 速度平滑，快速轻扫可触发甩动
+      lastMoveT=_now;
       lastX=x;
       const dx=x-startX;
       if(Math.abs(dx)>4&&!moved){
@@ -2329,8 +2443,9 @@ const App={
         return;
       }
       // 松手提交：先把内联 transform 定格在目标侧像素位置（仍是 transition:none，视觉零跳变），
-      // 下一帧移除 dragging 恢复过渡并清内联值，交给 setType 写 .income 类接管位移
-      const side=curPx>slW/2?'income':'expense';
+      // 下一帧移除 dragging 恢复过渡并清内联值，交给 setType 写 .income 类接管位移。
+      // 甩动判定：快速轻扫（|速度|>0.5px/ms）优先按甩动方向提交，慢拖才按位置落点
+      const side=Math.abs(vel)>0.5?(vel>0?'income':'expense'):(curPx>slW/2?'income':'expense');
       sl.style.transform='translateX('+(side==='income'?slW:0)+'px)';
       requestAnimationFrame(()=>{
         sl.classList.remove('dragging');
@@ -2701,6 +2816,7 @@ const App={
     // Restore saved amount for the target type
     document.getElementById('inputAmount').value=this.savedAmounts[t]||'';
     this.renderCatGrid();
+    this.renderNoteSuggest();
     this.renderQuickAmounts();
     this.renderMoodSelector();
     this.updateBudgetReminder();
@@ -2794,9 +2910,11 @@ const App={
     this.curCat=k||null;
     this.haptic('select');
     document.querySelectorAll('.cat-item').forEach(el=>el.classList.remove('selected'));
-    if(!k)return;   // 传空值＝清空选中（编辑未分类记录 / AI 没识别出分类时）
-    const target=document.querySelector('.cat-item[onclick*="'+k+'"]');
-    if(target)target.classList.add('selected');
+    if(k){
+      const target=document.querySelector('.cat-item[onclick*="'+k+'"]');
+      if(target)target.classList.add('selected');
+    }
+    this.renderNoteSuggest();
   },
   // 未选分类返回空占位（icon/名称都为空），调用方据此不显示任何分类信息；
   // 历史数据里合法存在的 'other'（用户主动选了「其他」）仍按真实分类显示
@@ -2807,6 +2925,29 @@ const App={
     const t={};
     (list||[]).forEach(r=>{if(!r.cat)return;t[r.cat]=(t[r.cat]||0)+r.amt});
     return t;
+  },
+  // 备注快捷联想：按当前收支类型 + 分类，展示最近用过的备注（去重，最多 4 条），点一下填入
+  renderNoteSuggest(){
+    const box=document.getElementById('noteSuggest');
+    if(!box)return;
+    const cat=this.curCat;
+    if(!cat){box.style.display='none';box.innerHTML='';return;}
+    // 记录里出现过该分类的备注，按「最近出现」排序、去重
+    const seen={},order=[];
+    this.getRecords().slice().reverse().forEach(r=>{
+      if(r.cat!==cat)return;
+      const n=String(r.note||'').trim();
+      if(!n||n.length>14)return;          // 超长备注不作为联想项（可能是整段文字）
+      if(seen[n])return;seen[n]=1;order.push(n);
+    });
+    if(!order.length){box.style.display='none';box.innerHTML='';return;}
+    box.innerHTML=order.slice(0,4).map(n=>'<span class="note-chip" onclick="App.applyNote(this.textContent)">'+this.escapeHtml(n)+'</span>').join('');
+    box.style.display='flex';
+  },
+  applyNote(t){
+    const inp=document.getElementById('inputNote');
+    if(inp)inp.value=t;
+    this.haptic('select');
   },
 
   submitRecord(){
@@ -2883,6 +3024,7 @@ const App={
 
   renderRecordPage(){
     this.renderCatGrid();
+    this.renderNoteSuggest();
     this.renderQuickAmounts();
     document.querySelectorAll('.type-toggle button').forEach(b=>b.classList.remove('active'));
     document.querySelector('.type-toggle .'+this.curType).classList.add('active');
@@ -4800,6 +4942,8 @@ const App={
       const blob=await this._aiFetchModel(base+'llm/model.gguf',rep);
       await llm.loadModel([blob],{
         n_ctx:1024,
+        // 构建 #33：显式给定 batch，提升 prompt 摄入吞吐（0.5B / 1024 ctx 下 1~2 个 batch 处理完）
+        n_batch:512,
         // 上限 4→6：小参数量模型吃线程，模拟器/新SoC（8核普遍）下首 token 更快；
         // 低端机 hardwareConcurrency 低时自动跟随，不强推
         n_threads:Math.max(1,Math.min(6,(navigator.hardwareConcurrency||2)-1))
@@ -5442,16 +5586,6 @@ const App={
       const n=this.getRecords().filter(r=>r.date&&String(r.date).indexOf(y+'-')===0).length;
       al.textContent=n>0?(y+' 年 '+n+' 笔'):'暂无记录';
     }
-    // 滑块拖拽诊断：探针=事件是否进页面，逻辑=主处理器是否收到，流=走的哪条输入流。
-    // 真机按住滑一次再打开本页截图：探针 0 → 输入没到 WebView（模拟器/壳层）；
-    // 探针有数逻辑 0 → 绑定层；都有数仍拖不动 → 拖拽逻辑层
-    const dl=document.getElementById('sliderDiagLine');
-    if(dl){
-      const g=window.__sliderDiag;
-      dl.textContent=g?('拖拽诊断 · 探针 down'+g.pDown+'/touch'+g.pTouch+'/mouse'+g.pMouse+'/move'+g.pMove+
-        ' · 逻辑 down'+g.downN+'/move'+g.moveN+'/up'+g.upN+' · 流 '+(g.last||'-')+
-        ' · 绑定'+(g.navBound?'✓':'✗')+' · 自愈'+g.heal+(g.bindErr?(' · err:'+g.bindErr):'')):'';
-    }
   },
 
   renderUser(){
@@ -6057,7 +6191,7 @@ const App={
     const monthTotal=records.filter(r=>r.date.startsWith(thisMonth)&&r.type==='expense').reduce((s,r)=>s+r.amt,0);
     const streak=this.checkStreak(records);
     const text='✨ 推荐一个超好用的记账APP「碎银记」\n\n'+
-      '一个计算机大一学生写的，免费无广告，数据全在本地，隐私超安全！\n\n'+
+      '三江学院大一计算机学生写的，免费无广告，数据全在本地，隐私超安全！\n\n'+
       '我已经坚持记账 '+streak+' 天，累计 '+totalRecords+' 笔 💪\n'+
       '本月支出 ¥'+monthTotal.toFixed(2)+'，每一笔都清清楚楚\n\n'+
       '功能超多：AI理财分析、消费日历、存钱目标、成就系统、截图导入...\n'+
@@ -6161,7 +6295,7 @@ const App={
     ctx.fillStyle='#aeaeb2';ctx.font='11px -apple-system,PingFang SC,sans-serif';
     ctx.fillText(enc,300,590);
     ctx.fillStyle='#c7c7cc';ctx.font='10px -apple-system,PingFang SC,sans-serif';
-    ctx.fillText('碎银记 · 一个计算机大一学生写的记账APP',300,608);
+    ctx.fillText('碎银记 · 三江学院大一学生写的记账APP',300,608);
 
     // Footer
     ctx.fillStyle='#aeaeb2';ctx.font='13px -apple-system,PingFang SC,sans-serif';ctx.textAlign='center';
@@ -7259,7 +7393,6 @@ const App={
   },
 
 };
-
 // ===== Init =====
 document.addEventListener('DOMContentLoaded',()=>App.init());
 </script>
@@ -7271,7 +7404,7 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
    2) 兜底：init 链中途抛错会让链尾的 initNavDrag/initTypeDrag 永远绑不上（Tab 内联 onclick 照常），
       这里独立轮询补齐（内部幂等标记防双绑）。800ms 首 tick 足够快，绑定成功即停 */
 (function(){
-  window.__sliderDiag={ver:32,navBound:false,downN:0,moveN:0,upN:0,heal:0,last:'-',
+  window.__sliderDiag={ver:35,navBound:false,downN:0,moveN:0,upN:0,heal:0,last:'-',
     pDown:0,pTouch:0,pMouse:0,pMove:0,bindErr:''};
   var d=window.__sliderDiag;
   // nav 元素缓存：探针挂在 document capture 上，每个 pointermove 都跑一次 querySelector 是纯浪费

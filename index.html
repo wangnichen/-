@@ -1038,6 +1038,23 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
   #app{box-shadow:0 0 64px rgba(98,89,214,.10)}
   body.dk #app{box-shadow:0 0 64px rgba(0,0,0,.45)}
 }
+/* ===== 快捷记账条（构建 #39）：首屏常驻，解决「折叠面板看不见」 ===== */
+.quick-strip{margin:12px 0 4px}
+.qs-head{display:flex;align-items:center;gap:6px;margin:0 2px 8px}
+.qs-title{font-size:13px;font-weight:800;color:var(--text);letter-spacing:.2px}
+.qs-tip{font-size:10.5px;color:var(--t3);margin-left:auto}
+.qs-scroll{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.qs-scroll::-webkit-scrollbar{display:none}
+.qs-chip{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:11px 14px;border-radius:15px;border:1.5px solid rgba(98,89,214,.3);background:linear-gradient(135deg,rgba(98,89,214,.13),rgba(98,89,214,.04));color:var(--text);font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap;transition:transform .12s var(--spring-smooth),background .3s,color .3s}
+.qs-chip:active{transform:scale(.94)}
+.qs-chip.qs-hit{background:var(--p);border-color:var(--p);color:#fff;transform:scale(1.05)}
+.qs-chip.qs-hit .qs-amt{color:#fff}
+.qs-amt{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--p)}
+.qs-chip.income{border-color:rgba(52,199,89,.35);background:linear-gradient(135deg,rgba(52,199,89,.15),rgba(52,199,89,.04))}
+.qs-chip.income .qs-amt{color:var(--green)}
+.qs-add{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:11px 14px;border-radius:15px;border:1.5px dashed var(--border);background:transparent;color:var(--t2);font-family:inherit;font-size:12.5px;font-weight:600;white-space:nowrap}
+.qs-add:active{transform:scale(.95)}
+.qs-empty-hint{flex:1;font-size:11.5px;color:var(--t3);line-height:1.6;display:flex;align-items:center}
 /* ===== 快捷记账：固定开销一键记（构建 #25） ===== */
 .quick-pad{margin-top:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
 .qp-head{display:flex;align-items:center;gap:8px;width:100%;padding:12px 14px;font-family:inherit;color:var(--text);text-align:left;background:none;border:none}
@@ -1200,6 +1217,14 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
           <span class="ts-label">今日收入</span>
           <span class="ts-value ts-income" id="todayIncome">¥0.00</span>
         </div>
+      </div>
+      <!-- 快捷记账条（构建 #39）：把常记的固定开销放在首屏，一眼可见、一按即记 -->
+      <div class="quick-strip" id="quickStrip">
+        <div class="qs-head">
+          <span class="qs-title">⚡ 快捷记账</span>
+          <span class="qs-tip" id="qsTip">点一下即记一笔</span>
+        </div>
+        <div class="qs-scroll" id="qsScroll"></div>
       </div>
       <div class="type-toggle" id="typeToggle">
         <div class="tt-slider" id="ttSlider"></div>
@@ -1445,7 +1470,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>没有广告与会员，数据只存在你的设备里。</div>
-        <div class="author-ver">碎银记 v3.0 · 构建 #38</div>
+        <div class="author-ver">碎银记 v3.5 · 构建 #39</div>
       </div>
     </div>
   </div>
@@ -1917,11 +1942,11 @@ const App={
         '</div></div>'+
 
         '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:11px 13px;margin-bottom:12px;border:1px solid rgba(98,89,214,.15)">'+
-        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v3.0 持续打磨</div>'+
+        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v3.5 新增</div>'+
         '<div style="font-size:12px;line-height:2;color:var(--t2)">'+
-        '🧊 液态玻璃 · 按下去像果冻一样化开<br>'+
+        '⚡ 快捷记账 · 常记开销首屏常驻，一按即记<br>'+
         '🩺 AI三师会诊 · 三位AI医生联合问诊<br>'+
-        '⚡ 更轻更快 · 精简资源，启动与滑动更顺'+
+        '🛡️ 数据双保险 · 每日自动快照，误删可一键回滚'+
         '</div></div>'+
 
         '<div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.7;padding:2px 0 6px">'+
@@ -3086,6 +3111,7 @@ const App={
     const tg0=document.getElementById('typeToggle');
     if(tg0)tg0.classList.toggle('income',this.curType==='income');
     document.getElementById('btnSubmit').textContent=this.editId!==null?'保存修改':'记一笔';
+    this.renderQuickStrip();
     this.renderQuickPad();
   },
 
@@ -3396,6 +3422,34 @@ const App={
       this.renderQuickPad();
     }
   },
+  // ===== 快捷记账条（构建 #39）：首屏常驻，解决「折叠面板看不见」 =====
+  renderQuickStrip(){
+    const box=document.getElementById('qsScroll');
+    if(!box)return;
+    const items=this.getQuickItems();
+    const tip=document.getElementById('qsTip');
+    if(tip)tip.textContent=items.length?'点一下即记一笔 · 共 '+items.length+' 项':'添加常记项，一按记账';
+    if(!items.length){
+      box.innerHTML='<button type="button" class="qs-add" onclick="App.showQuickForm()">＋ 添加固定开销</button>'
+        +'<span class="qs-empty-hint">如「吹头发 ¥30」「午饭 ¥15」，加一次以后点一下就记好</span>';
+      return;
+    }
+    box.innerHTML=items.map(it=>{
+      const cat=this.getCatData(it.cat);
+      const isInc=it.type==='income';
+      return '<button type="button" class="qs-chip'+(isInc?' income':'')+'" data-qid="'+it.id+'" onclick="App.quickRecord(\''+it.id+'\')">'
+        +'<span>'+(it.cat?cat.i:(isInc?'💰':'⚡'))+'</span>'
+        +'<span>'+this.escapeHtml(it.name)+'</span>'
+        +'<span class="qs-amt">'+(isInc?'+':'-')+'¥'+Number(it.amt).toFixed(2)+'</span>'
+        +'</button>';
+    }).join('')+'<button type="button" class="qs-add" onclick="App.showQuickForm()">＋</button>';
+  },
+  _flashQuickChip(id){
+    const el=document.querySelector('.qs-chip[data-qid="'+id+'"]');
+    if(!el)return;
+    el.classList.add('qs-hit');
+    setTimeout(()=>el.classList.remove('qs-hit'),450);
+  },
   renderQuickPad(){
     const grid=document.getElementById('qpGrid');
     const sub=document.getElementById('qpSub');
@@ -3441,6 +3495,7 @@ const App={
     });
     this.saveRecords(records);
     this.haptic('success');
+    this._flashQuickChip(id);
     this.showToast('已记 '+(it.type==='income'?'+':'-')+'¥'+Number(it.amt).toFixed(2)+' · '+this.escapeHtml(it.name));
     this.updateTodaySummary();
     this.updateBudgetReminder();

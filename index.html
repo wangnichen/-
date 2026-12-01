@@ -162,8 +162,8 @@ body.dk .top-bar{background:var(--glass-bg);border-bottom-color:var(--glass-bord
 
 /* ===== Bottom Nav：悬浮玻璃胶囊（酷安/Apple 液态玻璃风格） ===== */
 .bottom-nav{position:fixed;bottom:calc(4px + var(--safe));left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:464px;border-radius:26px;display:flex;padding:6px 6px;z-index:100;transition:background .3s,box-shadow .3s;touch-action:none;-webkit-user-select:none;user-select:none;
-  /* 悬浮白色玻璃胶囊：透出页面后方内容，非纯色块 */
-  background:rgba(255,255,255,.78);
+  /* 悬浮白色玻璃胶囊：透出页面后方内容，非纯色块（v4 降到 .74，折射与极光更可感知） */
+  background:rgba(255,255,255,.74);
   backdrop-filter:blur(16px) saturate(112%);-webkit-backdrop-filter:blur(16px) saturate(112%);
   border:1px solid rgba(255,255,255,.75);
   box-shadow:
@@ -178,7 +178,7 @@ body.dk .top-bar{background:var(--glass-bg);border-bottom-color:var(--glass-bord
    + 内阴影 + 半透明白底承担，视觉更干净 */
 .bottom-nav>*{position:relative;z-index:1}
 /* 深色模式：背景与页面底色同系且更通透、边框和高光环压到很淡——Dock 直接融进背景，不再是一条突兀的深色带 */
-body.dk .bottom-nav{background:rgba(26,26,33,.78);border-color:rgba(160,152,240,.14);box-shadow:0 10px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09)}
+body.dk .bottom-nav{background:rgba(26,26,33,.74);border-color:rgba(160,152,240,.14);box-shadow:0 10px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.09)}
 /* 液态玻璃：角落 specular 光斑（bloom）——浅深两层折射渐变 */
 .bottom-nav::after{content:'';position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:0;
   background:
@@ -279,8 +279,8 @@ body.dk .bg-aurora i{opacity:.50}
 .top-bar::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1.5px;pointer-events:none;z-index:2;
   background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9) 15%,rgba(139,128,230,.34) 48%,rgba(255,255,255,.9) 85%,rgba(255,255,255,0));
   opacity:.55;transition:opacity .3s}
-.top-bar.scrolled{background:rgba(255,255,255,.72);box-shadow:var(--glass-inset-bottom),0 8px 24px rgba(98,89,214,.09),0 1px 0 rgba(255,255,255,.8)}
-body.dk .top-bar.scrolled{background:rgba(12,12,18,.82);box-shadow:var(--glass-inset-bottom),0 8px 22px rgba(0,0,0,.55)}
+.top-bar.scrolled{background:rgba(255,255,255,.74);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:var(--glass-inset-bottom),0 10px 28px rgba(98,89,214,.12),0 1px 0 rgba(255,255,255,.85)}
+body.dk .top-bar.scrolled{background:rgba(12,12,18,.86);backdrop-filter:blur(24px) saturate(150%) brightness(.9);-webkit-backdrop-filter:blur(24px) saturate(150%) brightness(.9);box-shadow:var(--glass-inset-bottom),0 10px 26px rgba(0,0,0,.6)}
 /* 切页时顶栏扫过一道液态反光 */
 .top-bar::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;z-index:1;
   background:linear-gradient(100deg,transparent 28%,rgba(255,255,255,.72) 47%,rgba(200,196,240,.42) 56%,transparent 74%)}
@@ -982,6 +982,35 @@ body.lg .coin-clock{background:var(--glass-bg);border-color:var(--glass-border);
   box-shadow:var(--glass-shadow),var(--glass-inset-top)}
 body.dk.lg .coin-clock{box-shadow:var(--glass-shadow),inset 0 1px 0 rgba(255,255,255,.07)}
 
+/* ===== 液态玻璃 v4（构建 #41）：材质统一 + 指针光斑 + 折射扩展 ===== */
+/* 1) 卡片薄玻璃：支持 .lg 的设备上把实心白卡换成 90% 透的玻璃卡，
+      背后极光微微透出——不挂 backdrop-filter，零额外合成层开销 */
+body.lg .card{background:rgba(255,255,255,.9)}
+body.dk.lg .card{background:rgba(26,26,33,.88)}
+body.lg .card2{background:rgba(247,247,250,.92)}
+body.dk.lg .card2{background:rgba(38,38,47,.88)}
+/* 2) 指针跟随光斑（Dock 同款手感推广到玻璃面）：按下时柔光跟到指尖，
+      JS 只写 --mx/--my 两个变量，光由 ::before 的径向渐变呈现；
+      z-index:-1 + .lit 时 isolation:isolate，保证光在卡片底之上、内容之下 */
+body.lg .card::before,body.lg .card2::before,body.lg .quick-strip::before,
+body.lg .today-summary::before,body.lg .type-toggle::before,body.lg .coin-clock::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;
+  background:radial-gradient(230px 230px at var(--mx,50%) var(--my,35%),rgba(255,255,255,.55),rgba(255,255,255,0) 62%);
+  transition:opacity .3s ease}
+body.lg .coin-clock::after{border-radius:inherit}
+body.dk.lg .card::before,body.dk.lg .card2::before,body.dk.lg .quick-strip::before,
+body.dk.lg .today-summary::before,body.dk.lg .type-toggle::before,body.dk.lg .coin-clock::after{
+  background:radial-gradient(230px 230px at var(--mx,50%) var(--my,35%),rgba(178,170,255,.17),rgba(178,170,255,0) 62%)}
+body.lg .card.lit::before,body.lg .card2.lit::before,body.lg .quick-strip.lit::before,
+body.lg .today-summary.lit::before,body.lg .type-toggle.lit::before,body.lg .coin-clock.lit::after{opacity:1}
+body.lg .lit{isolation:isolate}   /* 只在点亮时建堆叠上下文，让 z:-1 的光落在卡片底之上、内容之下 */
+/* 3) 控件层薄玻璃：磁贴/分类块/日期时间输入跟随卡片一起透一点，材质语言全站一致 */
+body.lg .quick-amounts button,body.lg .cat-item,body.lg .row input[type="date"],
+body.lg .row input[type="time"],body.lg .row input[type="text"]{background:rgba(255,255,255,.72)}
+body.dk.lg .quick-amounts button,body.dk.lg .cat-item,body.dk.lg .row input[type="date"],
+body.dk.lg .row input[type="time"],body.dk.lg .row input[type="text"]{background:rgba(38,38,47,.78)}
+/* 4) 顶栏滚动后玻璃更"实"一点：blur 加深、阴影拉远，内容浮过顶栏时层次更清楚 */
+
 /* —— 菲涅尔边缘高光轮廓 + 棱镜彩边 ——
    边缘掠射角越亮（菲涅尔），环上叠一点青/品红错位色，模拟玻璃棱边的色散 */
 body.lg .card::after,
@@ -1464,7 +1493,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>没有广告与会员，数据只存在你的设备里。</div>
-        <div class="author-ver">碎银记 v3.5 · 构建 #40</div>
+        <div class="author-ver">碎银记 v3.5 · 构建 #41</div>
       </div>
     </div>
   </div>
@@ -1865,6 +1894,7 @@ const App={
     // 必须在 switchPage() 之前跑——switchPage 会切 .active，而光泽动画挂在 .active 上
     this.initGlass();
     this.initLiquidPress();
+    this.initGlassGlow();   // 液态玻璃 v4：卡片指针光斑（Dock 同款手感推广）
     // Tips
     this.tipIdx=Math.floor(Math.random()*TIPS.length);
     document.getElementById('tipsText').textContent=TIPS[this.tipIdx];
@@ -1938,6 +1968,7 @@ const App={
         '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:11px 13px;margin-bottom:12px;border:1px solid rgba(98,89,214,.15)">'+
         '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v3.5 新增</div>'+
         '<div style="font-size:12px;line-height:2;color:var(--t2)">'+
+        '🧊 液态玻璃 v4 · 卡片薄玻璃化，指尖柔光跟随<br>'+
         '⚡ 快捷记账 · 常记开销首屏常驻，一按即记<br>'+
         '🩺 AI三师会诊 · 三位AI医生联合问诊<br>'+
         '🛡️ 数据双保险 · 每日自动快照，误删可一键回滚'+
@@ -1982,7 +2013,7 @@ const App={
       const layer=document.createElement('div');
       layer.id='lgJellyLayer';
       document.body.appendChild(layer);
-      const SEL='.btn-primary,.quick-amounts button,.menu-item,.nav-item,.nav-indicator,.cat-btn,.type-opt,.chip,.quick-item,.fab,.btn-icon,.ai-entry,.card-click,.lg-press';
+      const SEL='.btn-primary,.quick-amounts button,.menu-item,.nav-item,.nav-indicator,.cat-btn,.type-opt,.chip,.quick-item,.fab,.btn-icon,.ai-entry,.card-click,.lg-press,.qs-chip,.qs-add,.qs-manage,.qm-del';
       const match=el=>el&&el.nodeType===1&&el.matches&&el.matches(SEL);
       const MAX=3;let last=0;
       document.addEventListener('pointerdown',e=>{
@@ -2037,6 +2068,47 @@ const App={
         }catch(_){}
       },{passive:true,capture:true});
     }catch(e){/* 动画不可用则静默降级，不影响任何功能 */}
+  },
+  // ===== 液态玻璃 v4（构建 #41）：卡片指针跟随光斑 =====
+  // Dock 的「触控跟随光斑」手感推广到玻璃卡片：按下时柔光跟到指尖（rAF 合帧只写
+  // --mx/--my 两个百分比变量，gBCR 只在按下瞬间取一次缓存），松手淡出。
+  // 亮度全部由 CSS 承担（body.lg 才有 ::before 光层），低端机/降级设备零开销。
+  initGlassGlow(){
+    try{
+      if(this._glowBound)return;
+      this._glowBound=true;
+      const SEL='.card,.card2,.quick-strip,.coin-clock,.today-summary';
+      const match=el=>el&&el.nodeType===1&&el.matches&&el.matches(SEL);
+      let host=null,rect=null,raf=0,px=0,py=0;
+      const paint=()=>{
+        raf=0;
+        if(!host||!rect||!rect.width||!rect.height)return;
+        host.style.setProperty('--mx',Math.min(100,Math.max(0,(px-rect.left)/rect.width*100)).toFixed(1)+'%');
+        host.style.setProperty('--my',Math.min(100,Math.max(0,(py-rect.top)/rect.height*100)).toFixed(1)+'%');
+      };
+      document.addEventListener('pointerdown',e=>{
+        let t=e.target;
+        while(t&&t!==document&&!match(t))t=t.parentNode;
+        if(!t||t===document)return;
+        host=t;rect=t.getBoundingClientRect();
+        px=e.clientX;py=e.clientY;
+        t.classList.add('lit');
+        if(!raf)raf=requestAnimationFrame(paint);
+      },{passive:true,capture:true});
+      document.addEventListener('pointermove',e=>{
+        if(!host||!host.isConnected||!host.classList.contains('lit'))return;
+        if(!rect)rect=host.getBoundingClientRect();
+        px=e.clientX;py=e.clientY;
+        if(!raf)raf=requestAnimationFrame(paint);
+      },{passive:true});
+      const off=()=>{
+        if(raf){cancelAnimationFrame(raf);raf=0;}
+        if(host){host.classList.remove('lit');host.style.removeProperty('--mx');host.style.removeProperty('--my');}
+        host=null;rect=null;
+      };
+      document.addEventListener('pointerup',off,{passive:true});
+      document.addEventListener('pointercancel',off,{passive:true});
+    }catch(e){/* 光斑不可用则静默降级，不影响任何功能 */}
   },
   switchPage(page){
     if(this.curPage!==page)this.haptic('tab');
@@ -7528,7 +7600,7 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
       边界与带内缘都为 0，边缘像素永远不会被推去采样元素外的空白区域。
    ② 边界采样：滤镜区域若与元素框等大，重采样会越界读到透明黑。改用
       filterUnits=userSpaceOnUse，区域四周各外扩 25%；位移图按元素真实框铺满。
-   ③ 掉帧：只给 Dock 与弹层两个小面积元素挂滤镜（顶栏内容滚动时每帧全宽重采样，
+   ③ 掉帧：只给 Dock / 弹层 / toast 三个小面积元素挂滤镜（顶栏内容滚动时每帧全宽重采样，
       收益低代价高，明确不挂）；位移图按长边 ≤168px 生成再拉伸；滤镜实例按尺寸缓存；
       启动后做 30 帧耗时基准，中位数 >26ms 直接撤回普通毛玻璃（body.lg-nosdf）。
    ══════════════════════════════════════════════════════════════════════════ */
@@ -7543,16 +7615,18 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
      scaleK   位移强度 = 带宽 × scaleK（实际最大位移 ≈ scale/2 像素）
      chroma   三通道色散系数（红/绿/蓝），差值越大彩边越明显 */
   var TUNE={
-    n:3.2, bandK:.5, bandMax:48, scaleK:2, scaleMin:10, scaleMax:48,
-    chroma:[.93, 1, 1.07], pressBoost:.5, pressMs:360
+    n:3.2, bandK:.5, bandMax:48, scaleK:2, scaleMin:10, scaleMax:56,
+    chroma:[.9, 1, 1.1], pressBoost:.5, pressMs:360
   };
-  /* 只给这两个元素挂折射。顶栏也试过：内容从它下面滚过时每帧都要全宽重采样，
+  /* 只给三个小面积浮层挂折射。顶栏也试过：内容从它下面滚过时每帧都要全宽重采样，
      实测最费帧而视觉收益很弱，所以不挂。
-     注意这里的模糊比普通毛玻璃轻得多（8~10px）：玻璃后景要是糊成一团，
+     toast：体积小、存活短，入场动画落定后挂（wait:1 与弹层同路径）。
+     注意这里的模糊比普通毛玻璃轻得多（4~10px）：玻璃后景要是糊成一团，
      折射扭曲就没有可辨认的纹理，只剩下"半透明卡片"——那就退回毛玻璃了。 */
   var TARGETS=[
     {sel:'.bottom-nav', bf:'blur(4px) saturate(135%)'},
-    {sel:'.modal',      bf:'blur(10px) saturate(126%)'}
+    {sel:'.modal',      bf:'blur(10px) saturate(126%)', wait:1},
+    {sel:'.toast',      bf:'blur(8px) saturate(130%)',  wait:1}
   ];
   // 三通道隔离矩阵：R / G / B（alpha 原样保留）
   var CH=[
@@ -7695,11 +7769,10 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
       for(var j=0;j<ns.length;j++){
         var el=ns[j];
         if(el.__lgSdf)continue;
-        // 弹层默认 display:none，没显示时尺寸为 0，量不出滤镜区域
-        if(t.sel==='.modal'){
+        // 带 wait 标记的浮层（弹层/toast）有入场缩放/弹跳动画，动画期间挂滤镜会连做
+        // 十几帧全屏重采样 → 卡一下。等它落定再挂，尺寸也才是最终尺寸。
+        if(t.wait){
           if(el.offsetWidth<60||el.offsetHeight<26)continue;
-          // 弹层带 300ms 入场缩放动画，动画期间挂滤镜会连做十几帧全屏重采样 → 卡一下。
-          // 等它落定再挂，尺寸也才是最终尺寸。
           if(!el.__lgWait){
             el.__lgWait=1;
             (function(e){ setTimeout(function(){ e.__lgWait=0; if(on&&e.isConnected)attach(e,t.bf); },420); })(el);

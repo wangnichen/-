@@ -54,6 +54,7 @@
 | 技术大纲 | [`docs/TECH_DOC_OUTLINE.md`](docs/TECH_DOC_OUTLINE.md) | 技术文档的章节结构与要点提纲 |
 | 作品介绍文档 | [`docs/碎银记_作品介绍文档.docx`](docs/碎银记_作品介绍文档.docx) | 项目定位、亮点、技术要点与界面截图 |
 | 演示脚本 | [`docs/VIDEO_STORYBOARD.md`](docs/VIDEO_STORYBOARD.md) | 分镜与解说词，约 8 分钟 |
+| 参赛材料 | [`参赛材料/`](参赛材料/) | 作品信息表、作品说明书、运行与演示说明、原创性与合规声明、演示解说词、实机截图 |
 
 ## 10 分钟复现指南
 

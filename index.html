@@ -702,7 +702,7 @@ body.dk #statsWidgets.grid-view .widget-box{
 /* 报告里的数据小卡：统一玻璃底 + 上下内高光 */
 .ai-tile{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:18px;padding:10px;text-align:center;box-shadow:var(--glass-inset-top),var(--glass-inset-bottom)}
 
-/* ===== AI 悬浮球（构建 #44）=====
+/* ===== AI 悬浮球（构建 #45）=====
    常驻右下角的一颗液态玻璃球，点开是端侧 AI 功能中枢。
    只用一个 56px 元素：毛玻璃底 + 双径向高光 + 缓慢旋转的锥形反光，
    低配档关闭反光动画、后台标签页暂停，避免常驻动画白烧 GPU。 */
@@ -736,7 +736,7 @@ body.doc-hidden .ai-orb::before{animation-play-state:paused}
 @media(min-width:520px){.ai-orb{right:calc(50% - 224px)}}
 @media(max-width:340px){.ai-orb{width:50px;height:50px;right:10px;bottom:calc(84px + var(--safe))}}
 
-/* ===== AI 中枢弹层（构建 #44）：一屏 AI 能力入口 ===== */
+/* ===== AI 中枢弹层（构建 #45）：一屏 AI 能力入口 ===== */
 .ai-hub-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;margin-bottom:14px;color:#fff;
   background:linear-gradient(135deg,#5A51CF 0%,#7E72DE 58%,#9587EA 100%);
   border:1px solid rgba(255,255,255,.24);
@@ -1671,7 +1671,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v3.6 · 构建 #44</div>
+        <div class="author-ver">碎银记 v4.0 · 构建 #45</div>
       </div>
     </div>
   </div>
@@ -1693,7 +1693,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
     </button>
   </div>
 
-  <!-- AI 悬浮球（构建 #44）：常驻右下角的液态玻璃球，点开是端侧 AI 功能中枢 -->
+  <!-- AI 悬浮球（构建 #45）：常驻右下角的液态玻璃球，点开是端侧 AI 功能中枢 -->
   <button class="ai-orb" type="button" onclick="App.showAIHub()" aria-label="打开 AI 功能中枢" title="AI 功能中枢">
     <svg viewBox="0 0 24 24" width="27" height="27" fill="none" aria-hidden="true" style="display:block"><path d="M7.6 3.4h8.8l4.2 5.8L12 21 3.4 9.2l4.2-5.8Z" fill="rgba(255,255,255,.26)" stroke="rgba(255,255,255,.97)" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.4 9.2h17.2M7.6 3.4 9 9.2l3 11.8 3-11.8 1.4-5.8" stroke="rgba(255,255,255,.78)" stroke-width="1.2" stroke-linejoin="round"/></svg>
     <span class="orb-dot" aria-hidden="true"></span>
@@ -2158,9 +2158,9 @@ const App={
         '</div></div>'+
 
         '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:11px 13px;margin-bottom:12px;border:1px solid rgba(98,89,214,.15)">'+
-        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v3.6 新增</div>'+
+        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v4.0 参赛版</div>'+
         '<div style="font-size:12px;line-height:2;color:var(--t2)">'+
-        '💎 AI 悬浮球 · 点开就是六个 AI 能力入口<br>'+
+        '💎 AI 悬浮球 · 一屏直达六个 AI 能力<br>'+
         '🩺 AI三师会诊 · 三位AI医生联合问诊<br>'+
         '🧊 液态玻璃 v6 · 大圆角与桌面悬浮屏<br>'+
         '🛡️ 数据双保险 · 每日自动快照，误删可一键回滚'+
@@ -7557,7 +7557,7 @@ const App={
     this.showModal(html,'sheet');
   },
 
-  // ===== AI 中枢（构建 #44）=====
+  // ===== AI 中枢（构建 #45）=====
   // 悬浮球点开的这一屏，把端侧 AI 能力集中成一个入口：
   // 理财报告 / 三师会诊 / 对话追问属于"AI 生成"，拍照 / 文字 / 账单属于"AI 识别"。
   // 全部在本机完成，不发起任何网络请求。

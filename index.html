@@ -709,9 +709,11 @@ body.dk #statsWidgets.grid-view .widget-box{
    定位由 JS 用 left/top 驱动；拖拽中禁过渡、暂停反光动画省 GPU。 */
 .ai-orb{position:fixed;left:calc(100% - 72px);top:calc(100% - 144px - var(--safe));width:56px;height:56px;border-radius:50%;
   border:1px solid var(--glass-border-strong);cursor:grab;z-index:120;
+  --orb-lx:32%;--orb-ly:20%;
   display:flex;align-items:center;justify-content:center;
   background:
-    radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.95),rgba(255,255,255,.30) 40%,transparent 64%),
+    radial-gradient(58% 58% at var(--orb-lx) var(--orb-ly),rgba(255,255,255,.96),rgba(255,255,255,.22) 46%,transparent 72%),
+    radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.55),rgba(255,255,255,.10) 44%,transparent 66%),
     radial-gradient(140% 140% at 80% 90%,rgba(139,123,232,.62),transparent 62%),
     linear-gradient(150deg,rgba(126,114,222,.92),rgba(98,89,214,.96));
   backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);
@@ -743,6 +745,37 @@ body.lg-lite .ai-orb::before{animation:none;opacity:.5}
 body.doc-hidden .ai-orb::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ai-orb::before{animation:none}}
 @media(max-width:340px){.ai-orb{width:50px;height:50px}}
+/* ===== 液态玻璃悬浮球（构建 #47，参考 AndroidLiquidGlass）=====
+   走全站同一套 SDF 折射管线：JS 按 56×56 生成圆形位移图并挂到 backdrop-filter，
+   背景被球体边缘真实折射（带三通道色散）。这里只把底色压透、边缘高光加强，
+   让折射透得出来；SDF 不可用（L0/L1/L2/门控失败）时自动退回上面的实心玻璃球。 */
+body.lg-sdf .ai-orb{
+  background:
+    radial-gradient(58% 58% at var(--orb-lx) var(--orb-ly),rgba(255,255,255,.85),rgba(255,255,255,.14) 42%,transparent 70%),
+    radial-gradient(130% 130% at 76% 88%,rgba(139,123,232,.30),transparent 62%),
+    linear-gradient(150deg,rgba(126,114,222,.38),rgba(98,89,214,.46));
+  border-color:rgba(255,255,255,.42);
+  box-shadow:0 10px 26px rgba(80,70,180,.30),0 2px 6px rgba(20,16,50,.18),
+    0 0 20px rgba(139,123,232,.22),
+    inset 0 1px 0 rgba(255,255,255,.88),inset 0 -9px 16px rgba(38,26,110,.20)}
+body.dk.lg-sdf .ai-orb{
+  background:
+    radial-gradient(58% 58% at var(--orb-lx) var(--orb-ly),rgba(255,255,255,.5),rgba(255,255,255,.08) 42%,transparent 70%),
+    radial-gradient(130% 130% at 76% 88%,rgba(160,152,240,.26),transparent 62%),
+    linear-gradient(150deg,rgba(139,132,230,.30),rgba(98,89,214,.40));
+  border-color:rgba(190,184,255,.36);
+  box-shadow:0 12px 28px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3),
+    0 0 22px rgba(139,132,230,.26),
+    inset 0 1px 0 rgba(255,255,255,.34),inset 0 -9px 16px rgba(12,8,40,.42)}
+/* 菲涅尔边 + 色散彩边：内圈白光、左右各一线冷暖色，模拟透镜棱边色散 */
+body.lg-sdf .ai-orb::after{inset:4px;border-color:rgba(255,255,255,.5);
+  box-shadow:inset 0 0 10px rgba(255,255,255,.46),
+    inset 1.5px 0 0 rgba(255,140,205,.20),inset -1.5px 0 0 rgba(130,205,255,.22),
+    inset 0 1.5px 0 rgba(255,255,255,.42)}
+body.lg-sdf .ai-orb::before{opacity:.48}
+body.lg-sdf .ai-orb.dragging::before{opacity:.34}
+/* 拖拽时球体轻微"流动"：超椭圆压扁一点，松手弹回正圆 */
+body.lg-sdf .ai-orb.dragging{border-radius:50% 47% 50% 53% / 53% 50% 47% 50%}
 
 /* ===== AI 中枢弹层（构建 #46）：一屏 AI 能力入口 ===== */
 .ai-hub-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;margin-bottom:14px;color:#fff;
@@ -1680,7 +1713,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v4.0 · 构建 #46</div>
+        <div class="author-ver">碎银记 v4.0 · 构建 #47</div>
       </div>
     </div>
   </div>
@@ -7645,6 +7678,30 @@ const App={
     };
     // 有存档：首帧直接落位（禁过渡，避免从 CSS 兜底位置滑过去）
     if(st){orb.style.transition='none';apply();void orb.offsetWidth;orb.style.transition='';}
+    // 液态玻璃高光跟着手指走：拖拽时高光落在按压点，松手缓动回左上默认位
+    let lightRaf=0;
+    const setLight=(cx,cy)=>{
+      const r=orb.getBoundingClientRect();
+      if(!r.width||!r.height)return;
+      const lx=Math.max(10,Math.min(90,(cx-r.left)/r.width*100));
+      const ly=Math.max(10,Math.min(90,(cy-r.top)/r.height*100));
+      if(lightRaf){cancelAnimationFrame(lightRaf);lightRaf=0}
+      orb.style.setProperty('--orb-lx',lx.toFixed(1)+'%');
+      orb.style.setProperty('--orb-ly',ly.toFixed(1)+'%');
+    };
+    const restLight=()=>{
+      if(lightRaf)cancelAnimationFrame(lightRaf);
+      const lx0=parseFloat(orb.style.getPropertyValue('--orb-lx'))||32;
+      const ly0=parseFloat(orb.style.getPropertyValue('--orb-ly'))||20;
+      if(Math.abs(lx0-32)<.5&&Math.abs(ly0-20)<.5){lightRaf=0;return}
+      const t0=performance.now(),dur=280;
+      (function step(t){
+        const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+        orb.style.setProperty('--orb-lx',(lx0+(32-lx0)*e).toFixed(1)+'%');
+        orb.style.setProperty('--orb-ly',(ly0+(20-ly0)*e).toFixed(1)+'%');
+        if(p<1)lightRaf=requestAnimationFrame(step);else lightRaf=0;
+      })(performance.now());
+    };
     let sx=0,sy=0,ox=0,oy=0,dragging=false,moved=false,active=false;
     const onDown=e=>{
       if(e.button!==undefined&&e.button!==0)return;
@@ -7657,6 +7714,7 @@ const App={
         void orb.offsetWidth;
         orb.style.transition='';
       }
+      setLight(e.clientX,e.clientY);
       const r=orb.getBoundingClientRect(),cr=cbEl.getBoundingClientRect();
       sx=e.clientX;sy=e.clientY;
       ox=r.left-cr.left;oy=r.top-cr.top;
@@ -7665,6 +7723,7 @@ const App={
     };
     const onMove=e=>{
       if(!active)return; // 只有按下期间才响应，悬停划过不动球
+      setLight(e.clientX,e.clientY);
       if(!dragging&&!moved){
         if(Math.hypot(e.clientX-sx,e.clientY-sy)<6)return; // 6px 内视为点击
         moved=true;dragging=true;orb.classList.add('dragging');
@@ -7679,6 +7738,7 @@ const App={
     const onUp=e=>{
       if(dragging){dragging=false;orb.classList.remove('dragging')}
       active=false;
+      restLight();
       try{orb.releasePointerCapture(e.pointerId)}catch(_){}
       if(!moved){ // 单击：展开（若半隐藏）并打开中枢
         if(st&&st.hidden){st.hidden=false;this._saveOrb(st);apply()}
@@ -7952,7 +8012,10 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
   var TARGETS=[
     {sel:'.bottom-nav', bf:'blur(4px) saturate(135%)'},
     {sel:'.modal',      bf:'blur(10px) saturate(126%)', wait:1},
-    {sel:'.toast',      bf:'blur(8px) saturate(130%)',  wait:1}
+    {sel:'.toast',      bf:'blur(8px) saturate(130%)',  wait:1},
+    /* 构建 #47：AI 悬浮球也走同一套 SDF——56px 圆形小面积，真实透镜折射开销极低；
+       n:2 表示用正圆 SDF（默认 3.2 是给 Dock/弹层的超椭圆） */
+    {sel:'.ai-orb',     bf:'blur(3px) saturate(178%)',  n:2}
   ];
   // 三通道隔离矩阵：R / G / B（alpha 原样保留）
   var CH=[
@@ -7970,12 +8033,12 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
      距离用「一阶近似」换算成真实像素：dist ≈ -f / |∇f|，这样带宽在横竖两个
      方向上都是同一像素厚度（长条 Dock 的两端不会出现夸张的大范围扭曲）。
      编码：R = 128 + 法线x · t · 63.5，G 同理；feDisplacementMap 读 (C-0.5)·scale。 */
-  function mapURL(w,h){
+  function mapURL(w,h,shapeN){
     var k=Math.min(1,168/Math.max(w,h));               // 大元素降分辨率生成，渐变场拉伸无损
     var W=Math.max(24,Math.round(w*k)), H=Math.max(24,Math.round(h*k));
     var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
     var cx=cv.getContext('2d'), im=cx.createImageData(W,H), d=im.data;
-    var N=TUNE.n, hw=w/2, hh=h/2;
+    var N=shapeN||TUNE.n, hw=w/2, hh=h/2;
     var band=Math.min(TUNE.bandMax, Math.min(hw,hh)*TUNE.bandK);
     for(var y=0;y<H;y++){
       var ny=((y+.5)-H/2)/(H/2), ay=Math.abs(ny), ayN=Math.pow(ay,N);
@@ -8004,7 +8067,7 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
   }
 
   /* ---------- ② 滤镜：feImage(位移图) → 3×feDisplacementMap(色散) → screen 合成 ---------- */
-  function makeFilter(w,h){
+  function makeFilter(w,h,shapeN){
     var hw=w/2, hh=h/2;
     var band=Math.min(TUNE.bandMax, Math.min(hw,hh)*TUNE.bandK);
     var base=Math.max(TUNE.scaleMin, Math.min(TUNE.scaleMax, band*TUNE.scaleK));
@@ -8023,7 +8086,7 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
     img.setAttribute('width',w); img.setAttribute('height',h);
     img.setAttribute('preserveAspectRatio','none');
     img.setAttribute('result','m');
-    var url=mapURL(w,h);
+    var url=mapURL(w,h,shapeN);
     img.setAttribute('href',url);
     img.setAttributeNS(XLINK,'xlink:href',url);
     f.appendChild(img);
@@ -8060,13 +8123,13 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
 
   /* ---------- ③ 挂载：把滤镜接到元素的 backdrop-filter 链尾 ----------
      顺序很重要：blur 必须在 url() 之前。先模糊再折射，色散彩边才不会被二次模糊糊掉。 */
-  function attach(el, bf){
+  function attach(el, bf, shapeN){
     var w=el.offsetWidth|0, h=el.offsetHeight|0;
-    if(w<60||h<26)return;                       // 太小没有视觉收益，直接跳过
+    if(w<40||h<40)return;                       // 太小没有视觉收益，直接跳过（悬浮球 50/56 仍可挂）
     var cur=el.__lgSdf;
-    if(cur&&cur.w===w&&cur.h===h)return;         // 尺寸没变，复用
-    var key=w+'x'+h, rec=cache[key];
-    if(!rec){ rec=makeFilter(w,h); cache[key]=rec; order.push(key); }
+    if(cur&&cur.w===w&&cur.h===h&&cur.n===(shapeN||0))return; // 尺寸/形状没变，复用
+    var key=w+'x'+h+(shapeN?'n'+shapeN:''), rec=cache[key];
+    if(!rec){ rec=makeFilter(w,h,shapeN); rec.n=shapeN||0; cache[key]=rec; order.push(key); }
     el.__lgSdf=rec;
     el.classList.add('lg-sdf-el');
     var v=bf+' url(#'+rec.id+')';
@@ -8094,18 +8157,22 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
       var t=TARGETS[i], ns=document.querySelectorAll(t.sel);
       for(var j=0;j<ns.length;j++){
         var el=ns[j];
-        if(el.__lgSdf)continue;
+        // 尺寸变了（旋转、320 小屏、悬浮球缩放）必须重建滤镜，否则位移图与元素错位
+        if(el.__lgSdf){
+          var ew=el.offsetWidth|0, eh=el.offsetHeight|0;
+          if(el.__lgSdf.w===ew&&el.__lgSdf.h===eh&&el.__lgSdf.n===(t.n||0))continue;
+        }
         // 带 wait 标记的浮层（弹层/toast）有入场缩放/弹跳动画，动画期间挂滤镜会连做
         // 十几帧全屏重采样 → 卡一下。等它落定再挂，尺寸也才是最终尺寸。
         if(t.wait){
           if(el.offsetWidth<60||el.offsetHeight<26)continue;
           if(!el.__lgWait){
             el.__lgWait=1;
-            (function(e){ setTimeout(function(){ e.__lgWait=0; if(on&&e.isConnected)attach(e,t.bf); },420); })(el);
+            (function(e,bf,n){ setTimeout(function(){ e.__lgWait=0; if(on&&e.isConnected)attach(e,bf,n); },420); })(el,t.bf,t.n);
           }
           continue;
         }
-        attach(el,t.bf);
+        attach(el,t.bf,t.n);
       }
     }
   }

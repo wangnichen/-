@@ -31,7 +31,7 @@
 - **预算管家**：月末日均外推预测、今日安全可花额度、三色超支预警，与 AI 报告上下文联动
 - **快捷记账条（构建 #40）**：把「吹头发 ¥30」「午饭 ¥15」这类固定开销做成「记一笔」上方的宽卡双列，一眼可见、点一下就记一笔（带按压缩放 + 高亮反馈）；右上角「管理」可逐条增删，不再藏在折叠面板里
 - **本地自动快照（构建 #38）**：每天自动留一份含账本/预算/资料的完整快照，滚动保留 7 天；恢复前再存一份「恢复前快照」，误删或换机都能一键回滚，数据全程不出设备
-- **液态玻璃 UI（构建 #41 v4）**：SDF 位移场实时重采样背景 → 透镜扭曲 + 三通道色散彩边 + 菲涅尔边缘高光 + 按压弹簧形变，覆盖 Dock/弹层/toast；卡片薄玻璃化（90% 透）+ 指尖柔光跟随 + 顶栏滚动变实；启动 2.5s 后 32 帧帧耗时门控，低端机自动降级为普通毛玻璃。原理与调参见 [液态玻璃实现说明](docs/液态玻璃实现说明.md)
+- **液态玻璃 UI（构建 #42 v5）**：SDF 位移场实时重采样背景 → 透镜扭曲 + 三通道色散彩边 + 菲涅尔边缘高光 + 按压弹簧形变，覆盖 Dock/弹层/toast；v5 再加背景纵深（固定渐变 + 天光 + 收敛层）、`lg-lite` 低配档（模糊 14→9px、砍两层常驻玻璃）、极光动画前后台暂停。启动 2.5s 后 32 帧帧耗时门控，低端机自动降级为普通毛玻璃。原理与调参见 [液态玻璃实现说明](docs/液态玻璃实现说明.md)、[设备适配与性能说明](docs/设备适配与性能说明.md)
 - **iOS 式视觉（构建 #32）**：靛紫主色 `#6259D6` + `#F2F2F7` 分组背景 + 实心白卡 + 淡紫描边；深色用冷黑底 `#0C0C12` / 紫调卡片 `#1A1A21` / 提亮主色 `#8B82F0`
 - **手感细节**：果冻 Dock 滑块、支出/收入滑块 1:1 跟手拖动、横滑方向锁定（弧度手势容错）、过中线触觉反馈
 - **其他**：深浅色自动秒切、NTP 校时碎银时钟、CSV 导入导出、头像裁剪
@@ -46,12 +46,13 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | Release 附件 `SuiYinJi_v3.5.apk` | versionCode 40，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v3.5 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v3.5) `SuiYinJi_v3.5.apk` | versionCode 42，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 开发过程记录 | [`docs/PROMPT_HISTORY.md`](docs/PROMPT_HISTORY.md) | 5 条完整链：需求快照 → 方案 → 纠偏 → 落地 → 实测 |
 | 版本记录 | [`CHANGELOG.md`](CHANGELOG.md) | 每轮改动的现象、根因、修复与实测结论 |
 | 技术文档 | [`docs/碎银记_技术文档_v3.0.pdf`](docs/碎银记_技术文档_v3.0.pdf) | 14 页：架构、核心实现、端侧 AI、工程质量、可复现性 |
 | 技术大纲 | [`docs/TECH_DOC_OUTLINE.md`](docs/TECH_DOC_OUTLINE.md) | 技术文档的章节结构与要点提纲 |
+| 设备适配与性能 | [`docs/设备适配与性能说明.md`](docs/设备适配与性能说明.md) | 适配断点、性能预算、降级策略与实测数据 |
 | 作品介绍文档 | [`docs/碎银记_作品介绍文档.docx`](docs/碎银记_作品介绍文档.docx) | 项目定位、亮点、技术要点与界面截图 |
 | 演示脚本 | [`docs/VIDEO_STORYBOARD.md`](docs/VIDEO_STORYBOARD.md) | 分镜与解说词，约 8 分钟 |
 | 参赛材料 | [`参赛材料/`](参赛材料/) | 作品信息表、作品说明书、运行与演示说明、原创性与合规声明、演示解说词、实机截图 |
@@ -61,7 +62,7 @@
 ### 方式一：浏览器直接运行（约 1 分钟）
 
 ```bash
-git clone <本仓库地址>
+git clone https://github.com/wangnichen/sui-yin-ji.git
 cd sui-yin-ji
 python3 -m http.server 8080
 # 浏览器打开 http://localhost:8080
@@ -71,7 +72,7 @@ python3 -m http.server 8080
 
 ### 方式二：构建 Android APK（约 10 分钟）
 
-环境要求：JDK 17+、Android SDK（build-tools 34.0.0 与 platforms android-34）。无需 Gradle——构建链（aapt2 → javac → d8 → apksigner）全部由一个 bash 脚本驱动：
+环境要求：JDK 17、Android SDK（build-tools 34.0.0 与 platforms android-34）。无需 Gradle——构建链（aapt2 → javac → d8 → apksigner）全部由一个 bash 脚本驱动：
 
 ```bash
 # 1. 生成自己的签名 keystore（不入库；已有可跳过）
@@ -80,7 +81,7 @@ keytool -genkeypair -v -keystore android/release.keystore \
 
 # 2. 设置环境变量
 export ANDROID_HOME=$HOME/Android/Sdk     # 指向 Android SDK
-export JAVA_HOME=/usr/lib/jvm/jdk-17      # 指向 JDK 17+
+export JAVA_HOME=/usr/lib/jvm/jdk-17      # 指向 JDK 17（勿用 JDK 25）
 export KS_PASS=你的keystore密码
 
 # 3. 一键构建（自动同步页面 → 编译资源 → javac → d8 → 签名）
@@ -88,6 +89,45 @@ export KS_PASS=你的keystore密码
 
 # 4. 安装
 adb install xiaozhangben.apk
+```
+
+### 方式三：直接用发布包（无需构建）
+
+不想装 JDK / Android SDK 的话，[Release v3.5](https://github.com/wangnichen/sui-yin-ji/releases/tag/v3.5) 已提供构建好的产物：
+
+```bash
+# 1. 下载（浏览器打开亦可）
+curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v3.5/SuiYinJi_v3.5.apk
+
+# 2. 校验签名与版本号
+apksigner verify --print-certs SuiYinJi_v3.5.apk
+aapt2 dump badging SuiYinJi_v3.5.apk | head -2      # 应显示 versionCode='42'
+
+# 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
+unzip -p SuiYinJi_v3.5.apk assets/index.html | md5sum
+md5sum index.html                                  # 两行应完全一致
+```
+
+网页版同理：直接打开 Release 里的 `碎银记V3.5.html`，或解压 `碎银记V3.5发布包.zip` 按目录取用（`APK/`、`网页版/`、`参赛材料/`、`说明文档/`、`源码/`）。
+
+### 常见问题（构建踩坑）
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| `d8` 报错 / 构建中途退出 | JDK 版本过高（如 25）与 build-tools 34 不兼容 | 切到 JDK 17：`export JAVA_HOME=/path/to/jdk-17` |
+| `apksigner sign` 报 `Not an RSA private key` | 新版 JDK 读 PKCS12 keystore 的私钥格式不兼容 | 用 openssl 手工导出再签（见下） |
+| `aapt2: command not found` | `ANDROID_HOME` 没指向 SDK，或 build-tools 未装 | 确认 `$ANDROID_HOME/build-tools/34.0.0/aapt2` 存在 |
+
+JDK 25 下手工签名（`build_apk.sh` 会先产出未签名的 `android/build/apk/base.apk`）：
+
+```bash
+openssl pkcs12 -in android/release.keystore -passin pass:$KS_PASS -nokeys -clcerts \
+  | openssl x509 -outform DER -out /tmp/cert.der
+openssl pkcs12 -in android/release.keystore -passin pass:$KS_PASS -nocerts -nodes \
+  | openssl pkcs8 -topk8 -nocrypt -outform DER -out /tmp/key.der
+$ANDROID_HOME/build-tools/34.0.0/apksigner sign \
+  --key /tmp/key.der --cert /tmp/cert.der \
+  --out xiaozhangben.apk android/build/apk/base.apk
 ```
 
 ### 依赖清单
@@ -134,7 +174,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ┌─ Android WebView 壳（com.xiaozhangben.app）
 │    手写构建链 aapt2 → javac → d8 → apksigner，不用 Gradle，构建只跑一个 bash 脚本
 │    壳层只做三件事：相册/相机本地文件桥、生命周期省电（后台暂停定时器与渲染）、返回键接管
-├─ 单文件前端 index.html（约 300KB，5500+ 行）
+├─ 单文件前端 index.html（约 455KB，8000+ 行）
 │    零框架、零构建、零外部请求；localStorage 持久化 + 数据版本号渲染缓存
 └─ 端侧 AI 运行时（assets/offline-ai/，单 ESM bundle）
      PP-OCR（OCR）+ ONNX Runtime Web + wllama（llama.cpp WASM）
@@ -162,4 +202,4 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 
 ## 版本历史
 
-见 [CHANGELOG.md](CHANGELOG.md)——从 v1.0 基础记账到 v3.0（v3.0 新增预算管家组件、完成 28 项全面体检修复、滑块拖拽三轮纵深防御与运行时自诊断、统计组件瘦身与碎银诗歌默认启用、建议列表可点击跳转，构建 #22 再把滑块内核重写回单状态机并让端侧大模型改为纯按需加载，构建 #23 针对真机反馈重做端侧 AI——高频问题本地秒答、截图识别加规则预解析命中即跳过 491MB 模型，构建 #24 让三师会诊改为纯按需——点开页面不自动跑、点「开始会诊」才加载模型、模型常驻内存后续秒开，构建 #25 按朋友反馈加删除二次确认与「快捷记账」小框——固定开销一按记一笔，构建 #26 新增微信/支付宝官方账单 CSV 导入（自适应新旧列名与 GBK 编码、按交易单号去重）与剪贴板支付通知识别，构建 #27 加商户分类记忆与空账本导入入口，构建 #28 让快捷记账支持收入并让截图识别认收支方向/时间、会诊结果账本未变时 0 秒复用，构建 #29 审计修掉退款收入漏记、收入挂支出分类、弹窗状态残留三处问题，构建 #30 新增跨平台账本与年度账单，并修正真机复制兼容，构建 #31 视觉重做「雾霭紫」——主色降饱和、背景收敛为 iOS 分组灰、卡片改实心白、深色对齐 iOS 深色体系，构建 #32 加强为「紫曜」——主色加深、淡紫描边统一全局、深色模式重做为冷黑底与紫调卡片，构建 #38 新增本地自动快照与一键恢复，构建 #40 把快捷记账移到「记一笔」上方并做成宽卡双列，构建 #41 完成液态玻璃 v4——卡片薄玻璃化、指尖柔光跟随、toast 真折射、顶栏滚动变实，发布 v3.5 参赛版）的每一轮迭代：每处 bug 的现象、根因、修复方案与实测结论。
+见 [CHANGELOG.md](CHANGELOG.md)——从 v1.0 基础记账到 v3.0（v3.0 新增预算管家组件、完成 28 项全面体检修复、滑块拖拽三轮纵深防御与运行时自诊断、统计组件瘦身与碎银诗歌默认启用、建议列表可点击跳转，构建 #22 再把滑块内核重写回单状态机并让端侧大模型改为纯按需加载，构建 #23 针对真机反馈重做端侧 AI——高频问题本地秒答、截图识别加规则预解析命中即跳过 491MB 模型，构建 #24 让三师会诊改为纯按需——点开页面不自动跑、点「开始会诊」才加载模型、模型常驻内存后续秒开，构建 #25 按朋友反馈加删除二次确认与「快捷记账」小框——固定开销一按记一笔，构建 #26 新增微信/支付宝官方账单 CSV 导入（自适应新旧列名与 GBK 编码、按交易单号去重）与剪贴板支付通知识别，构建 #27 加商户分类记忆与空账本导入入口，构建 #28 让快捷记账支持收入并让截图识别认收支方向/时间、会诊结果账本未变时 0 秒复用，构建 #29 审计修掉退款收入漏记、收入挂支出分类、弹窗状态残留三处问题，构建 #30 新增跨平台账本与年度账单，并修正真机复制兼容，构建 #31 视觉重做「雾霭紫」——主色降饱和、背景收敛为 iOS 分组灰、卡片改实心白、深色对齐 iOS 深色体系，构建 #32 加强为「紫曜」——主色加深、淡紫描边统一全局、深色模式重做为冷黑底与紫调卡片，构建 #38 新增本地自动快照与一键恢复，构建 #40 把快捷记账移到「记一笔」上方并做成宽卡双列，构建 #41 完成液态玻璃 v4——卡片薄玻璃化、指尖柔光跟随、toast 真折射、顶栏滚动变实，构建 #42 完成液态玻璃 v5——背景纵深与极光重配、`lg-lite` 低配档与前后台暂停、320/横屏/平板/增强对比度全尺寸适配、修复深色诗卡刷白与目标卡脏数据崩溃，发布 v3.5 参赛版）的每一轮迭代：每处 bug 的现象、根因、修复方案与实测结论。

@@ -744,9 +744,16 @@ body.lg-sdf .ai-orb.hidden-orb{opacity:.9;
   box-shadow:0 8px 22px rgba(80,70,180,.28),0 2px 6px rgba(20,16,50,.16),
     0 0 18px rgba(139,123,232,.30),
     inset 0 1px 0 rgba(255,255,255,.9),inset 0 -9px 16px rgba(38,26,110,.18)}
+/* 半隐藏停靠时撤掉 SDF 重采样，只留普通模糊：常驻待机不再逐帧采样背景（性能） */
+body.lg-sdf .ai-orb.hidden-orb{
+  backdrop-filter:blur(10px) saturate(160%)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(160%)!important}
 body.dk .ai-orb{border-color:rgba(180,172,250,.30)}
 body.lg-lite .ai-orb::before{animation:none;opacity:.5}
 body.doc-hidden .ai-orb::before{animation-play-state:paused}
+/* 弹层打开时页面被遮住：暂停背景极光与悬浮球反光，减少无意义的合成开销 */
+body.modal-open .bg-aurora i,
+body.modal-open .ai-orb::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ai-orb::before{animation:none}}
 @media(max-width:340px){.ai-orb{width:50px;height:50px}}
 /* ===== 液态玻璃悬浮球（构建 #47，参考 AndroidLiquidGlass）=====
@@ -1445,6 +1452,17 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
 .bak-day{font-size:14px;font-weight:600;color:var(--text)}
 .bak-sub{font-size:11px;color:var(--t2);margin-top:3px}
 .bak-btn{padding:8px 16px;border-radius:999px;border:1px solid var(--p);background:transparent;color:var(--p);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0}
+/* ===== 订阅管家（构建 #50）：每月固定扣款清单 ===== */
+.sub-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
+.sub-main{flex:1;min-width:0}
+.sub-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-meta{font-size:11px;color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-actions{display:flex;gap:6px;flex-shrink:0}
+.sub-btn{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--p);background:transparent;color:var(--p);
+  font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;transition:transform .16s var(--spring-bounce)}
+.sub-btn:active{transform:scale(.94)}
+.sub-btn.solid{background:var(--p);color:#fff;border-color:var(--p)}
+.sub-btn.paid{opacity:.45;border-color:var(--t3);color:var(--t3);pointer-events:none}
 .bak-btn:active{transform:scale(.95)}
 
 </style>
@@ -1698,6 +1716,9 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="menu-item" onclick="App.showBudgetModal()">
         <span class="menu-icon">💰</span><span class="menu-text">月度预算</span><span class="menu-right" id="budgetLabel">未设置</span><span class="menu-arrow">›</span>
       </div>
+      <div class="menu-item" onclick="App.showSubsModal()">
+        <span class="menu-icon">🔁</span><span class="menu-text">订阅管家</span><span class="menu-right" id="subsLabel">未设置</span><span class="menu-arrow">›</span>
+      </div>
       <div class="menu-item" onclick="App.showCapsule()">
         <span class="menu-icon">📮</span><span class="menu-text">时间胶囊</span><span class="menu-arrow">›</span>
       </div>
@@ -1725,7 +1746,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v4.0 · 构建 #49</div>
+        <div class="author-ver">碎银记 v4.0 · 构建 #50</div>
       </div>
     </div>
   </div>
@@ -2209,6 +2230,7 @@ const App={
         '🎯 存钱目标 · 进度慢慢涨<br>'+
         '📷 截图识别 · 拍一下就记好<br>'+
         '🧠 文字导入 · 粘贴自动识别<br>'+
+        '🔁 订阅管家 · 月租会员到期一键记账<br>'+
         '🏆 成就系统 · 记账也能拿徽章<br>'+
         '📅 消费日历 · 每日热力图'+
         '</div></div>'+
@@ -3120,6 +3142,7 @@ const App={
     const c=document.getElementById('modalContent');
     this._avatarSheet=false;
     o.className='modal-overlay show'+(type==='sheet'?' sheet':'');
+    document.body.classList.add('modal-open');
     // 清掉上一个弹窗的关闭定时器：closeModal 的 200ms 动画定时器若在开新弹窗后才到点，
     // 会把刚 show 的新弹窗重新摘掉（点遮罩关闭后立刻弹新框的竞态，构建 #29 补齐）
     if(this._modalTimer){clearTimeout(this._modalTimer);this._modalTimer=null;}
@@ -3134,6 +3157,7 @@ const App={
     document.body.style.overflow='hidden';
   },
   closeModal(){
+    document.body.classList.remove('modal-open');
     const o=document.getElementById('modalOverlay');
     if(!o.classList.contains('show'))return;
     this._avatarSheet=false;
@@ -5988,6 +6012,7 @@ const App={
     this.renderAchievements();
     this.renderGoals();
     this.renderBudgetLabel();
+    this.renderSubsLabel();
     // 碎银签状态
     const fl=document.getElementById('fortuneLabel');
     if(fl){
@@ -6446,6 +6471,112 @@ const App={
     this.showToast(v>0?'预算已设置为 ¥'+v.toFixed(2):'预算已取消');
   },
 
+  // ===== 订阅管家（构建 #50）：会员/月租/话费这类固定扣款，到期一键入账 =====
+  getSubs(){return this._load('subs',[])},
+  saveSubs(v){this._save('subs',v)},
+  renderSubsLabel(){
+    const el=document.getElementById('subsLabel');
+    if(!el)return;
+    const subs=this.getSubs().filter(s=>s.active!==false);
+    const total=subs.reduce((a,s)=>a+s.amt,0);
+    el.textContent=subs.length?('¥'+total.toFixed(0)+'/月'):'未设置';
+  },
+  showSubsModal(){
+    const subs=this.getSubs();
+    const total=subs.filter(s=>s.active!==false).reduce((a,s)=>a+s.amt,0);
+    const month=mstr(new Date());
+    let rows=subs.map(s=>{
+      const paid=s.paid===month;
+      const catName=s.cat?this.getCatData(s.cat).n:'';
+      return '<div class="sub-row"><div class="sub-main">'
+        +'<div class="sub-name">🔁 '+this.escapeHtml(s.name)+(s.active===false?' <span style="font-size:10px;color:var(--t3)">已暂停</span>':'')+'</div>'
+        +'<div class="sub-meta">每月 '+s.day+' 日 · ¥'+s.amt.toFixed(2)+(catName?' · '+catName:'')+(paid?' · 本月已记':'')+'</div></div>'
+        +'<div class="sub-actions">'
+        +'<button type="button" class="sub-btn'+(paid?' paid':' solid')+'" onclick="App.subPay(\''+s.id+'\')">'+(paid?'已记':'记一笔')+'</button>'
+        +'<button type="button" class="sub-btn" onclick="App.showSubForm(\''+s.id+'\')">改</button>'
+        +'<button type="button" class="sub-btn" onclick="App.delSub(\''+s.id+'\')">删</button>'
+        +'</div></div>';
+    }).join('');
+    const html='<h3>订阅管家</h3>'
+      +'<p style="font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 4px">会员、月租、话费这类每月固定扣款，提前记下来；到期点「记一笔」直接入账，不用再翻账单。</p>'
+      +(subs.length
+        ? '<div class="bak-sub" style="margin:6px 0 2px">共 '+subs.length+' 项 · 每月约 ¥'+total.toFixed(2)+'</div>'+rows
+        : '<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有订阅，添加后每月自动提醒你记账</p>')
+      +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showSubForm()">＋ 添加订阅</button>';
+    this.showModal(html);
+  },
+  showSubForm(id){
+    const s=id?this.getSubs().find(x=>x.id===id):null;
+    const esc=v=>this.escapeHtml(String(v==null?'':v));
+    const html='<h3>'+(s?'编辑订阅':'添加订阅')+'</h3>'
+      +'<div class="qf-tip">填名称、金额和每月扣款日；到期在「订阅管家」里点一下就记入账本。</div>'
+      +'<div class="qf-row"><label>名称</label><input id="subName" type="text" maxlength="16" placeholder="如：网易云音乐" value="'+(s?esc(s.name):'')+'"></div>'
+      +'<div class="qf-row"><label>金额</label><input id="subAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="'+(s?esc(s.amt):'')+'"></div>'
+      +'<div class="qf-row"><label>扣款日</label><input id="subDay" type="number" min="1" max="31" placeholder="1–31" value="'+(s?esc(s.day):'')+'"></div>'
+      +'<button class="btn-primary" onclick="App.saveSub(\''+(id||'')+'\')">保存</button>';
+    this.showModal(html);
+  },
+  saveSub(id){
+    const nameEl=document.getElementById('subName'),amtEl=document.getElementById('subAmt'),dayEl=document.getElementById('subDay');
+    const name=nameEl?nameEl.value.trim():'';
+    const amt=amtEl?parseFloat(amtEl.value):NaN;
+    const day=dayEl?parseInt(dayEl.value,10):NaN;
+    if(!name){this.showToast('请填写名称');return}
+    if(!(amt>0)){this.showToast('请输入有效金额');return}
+    if(!(day>=1&&day<=31)){this.showToast('扣款日填 1–31');return}
+    const subs=this.getSubs();
+    if(id){
+      const s=subs.find(x=>x.id===id);
+      if(s){s.name=name;s.amt=Math.round(amt*100)/100;s.day=day;}
+    }else{
+      if(subs.length>=30){this.showToast('最多 30 项订阅');return}
+      let cat=this.catForNote(name)||catByKeywords(name)||'';
+      if(!cat){
+        if(/会员|音乐|视频|云|游戏|爱奇艺|B站|Netflix|Spotify/i.test(name))cat='entertain';
+        else if(/话费|流量|宽带|套餐/.test(name))cat='other';
+      }
+      subs.push({id:'sub_'+Date.now(),name:name,amt:Math.round(amt*100)/100,day:day,
+        cat:cat,active:true,paid:''});
+    }
+    this.saveSubs(subs);
+    this.renderSubsLabel();
+    this.closeModal();
+    this.showToast('订阅已保存');
+    setTimeout(()=>this.showSubsModal(),250);
+  },
+  delSub(id){
+    const s=this.getSubs().find(x=>x.id===id);
+    if(!s)return;
+    this.showModal('<h3>删除「'+this.escapeHtml(s.name)+'」？</h3><p style="font-size:13px;color:var(--t2);line-height:1.7">只删除订阅提醒，已经记过的账目不受影响。</p>'
+      +'<button class="btn-primary" style="margin-top:14px;background:var(--red)" onclick="App.doDelSub(\''+id+'\')">删除</button>');
+  },
+  doDelSub(id){
+    this.saveSubs(this.getSubs().filter(x=>x.id!==id));
+    this.renderSubsLabel();
+    this.closeModal();
+    this.showToast('已删除');
+    setTimeout(()=>this.showSubsModal(),250);
+  },
+  subPay(id){
+    const subs=this.getSubs();
+    const s=subs.find(x=>x.id===id);
+    if(!s)return;
+    const month=mstr(new Date());
+    if(s.paid===month){this.showToast('本月已经记过了');return}
+    const now=new Date();
+    const records=this.getRecords();
+    records.push({id:'r_'+Date.now(),amt:s.amt,cat:s.cat||'',date:dstr(now),
+      note:'订阅·'+s.name,type:'expense',mood:null,
+      time:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),ts:Date.now()});
+    records.sort(recSort);
+    this.saveRecords(records);
+    s.paid=month;this.saveSubs(subs);
+    this.showToast('已记「订阅·'+s.name+'」¥'+s.amt.toFixed(2));
+    this.showSubsModal();
+    if(this.curPage==='bills')this.renderBills();
+    else if(this.curPage==='stats')this.renderStats();
+  },
+
   // ===== Share & Export =====
   showShareAndExport(){
     const html='<h3>分享、报表与导出</h3>'+
@@ -6722,11 +6853,32 @@ const App={
     ctx.fillStyle='#c7c7cc';ctx.font='10px -apple-system,PingFang SC,sans-serif';
     ctx.fillText('碎银记 · 三江学院大一学生写的记账APP',300,608);
 
+    // 本月最该做的一件事（优先从可压缩分类里算，和报告里的行动项一致）
+    const monthExps=records.filter(r=>r.date.startsWith(thisMonth)&&r.type==='expense');
+    const catT={};
+    monthExps.forEach(r=>{if(r.cat)catT[r.cat]=(catT[r.cat]||0)+r.amt;});
+    const rank=Object.entries(catT).sort((a,b)=>b[1]-a[1]);
+    const fixed=['housing','medical','edu'];
+    const pick=rank.find(([k])=>fixed.indexOf(k)<0)||rank[0];
+    if(pick){
+      const pc=this.getCatData(pick[0]);
+      const save=Math.round(pick[1]*0.1);
+      ctx.fillStyle='#f0efff';rrect(80,625,440,66,12);ctx.fill();
+      ctx.fillStyle='#6259D6';ctx.font='bold 13px -apple-system,PingFang SC,sans-serif';ctx.textAlign='left';
+      ctx.fillText('✂️ 本月最该做的一件事',96,652);
+      ctx.fillStyle='#1D1D1F';ctx.font='13px -apple-system,PingFang SC,sans-serif';
+      ctx.fillText('把「'+pc.n+'」压 10%，能省约 ¥'+save,96,676);
+    }
+    const bigExp=monthExps.slice().sort((a,b)=>b.amt-a.amt)[0];
+    if(bigExp){
+      const bc=bigExp.cat?this.getCatData(bigExp.cat):null;
+      ctx.fillStyle='#86868b';ctx.font='12px -apple-system,PingFang SC,sans-serif';ctx.textAlign='center';
+      ctx.fillText('最大一笔：'+(bigExp.note||(bc?bc.n:'支出'))+' ¥'+bigExp.amt.toFixed(0)+' · '+bigExp.date.slice(5),300,724);
+    }
+
     // Footer
-    ctx.fillStyle='#aeaeb2';ctx.font='13px -apple-system,PingFang SC,sans-serif';ctx.textAlign='center';
-    ctx.fillText('扫码下载碎银记',300,810);
-    // QR area placeholder
-    // Will be replaced when user provides QR code
+    ctx.fillStyle='#aeaeb2';ctx.font='12px -apple-system,PingFang SC,sans-serif';ctx.textAlign='center';
+    ctx.fillText('github.com/wangnichen/sui-yin-ji',300,810);
     // 展示卡片
     try{
       const dataUrl=canvas.toDataURL('image/png');
@@ -7595,6 +7747,7 @@ const App={
     }
 
     // 底部
+    html+='<button type="button" style="width:100%;margin-top:14px;height:42px;border-radius:13px;background:var(--p);color:#fff;font-size:13.5px;font-weight:700;font-family:inherit;box-shadow:0 8px 18px rgba(98,89,214,.28)" onclick="App.generateShareCard()">🖼️ 生成本月战报（可保存分享）</button>';
     html+='<div style="text-align:center;font-size:11px;color:var(--t3);margin-top:12px;padding-top:8px;border-top:1px solid var(--border)">基于本月 '+expRecords.length+' 笔支出数据生成<br>数据仅存本地，不上传任何服务器</div>';
 
     // ===== AI 顾问对话区：端侧流式推理 + 思考过程可视化 =====
@@ -7798,8 +7951,8 @@ const App={
     const getCb=()=>{const r=cbEl.getBoundingClientRect();return{w:r.width,h:r.height}};
     const clampY=y=>{const c=getCb();return Math.max(8,Math.min(y,c.h-getSize()-12))};
     const visX=side=>side==='l'?8:getCb().w-getSize()-8;
-    // 贴边后露 56%（原 38%）：半隐藏时也能看清图标，点按面积更大
-    const hidX=side=>side==='l'?Math.round(-getSize()*.44):Math.round(getCb().w-getSize()*.56);
+    // 贴边后半隐藏：露 46%（390px 下露出约 26px），比 56% 更收敛、更像贴边的系统球
+    const hidX=side=>side==='l'?Math.round(-getSize()*.54):Math.round(getCb().w-getSize()*.46);
     const place=(x,y)=>{orb.style.left=Math.round(x)+'px';orb.style.top=Math.round(y)+'px'};
     const apply=()=>{
       if(!st)return;

@@ -1725,7 +1725,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v4.0 · 构建 #48</div>
+        <div class="author-ver">碎银记 v4.0 · 构建 #49</div>
       </div>
     </div>
   </div>
@@ -7239,7 +7239,7 @@ const App={
     let type='expense';
     if(/(已收款|收款成功|收入|到账|退款成功|已退款|红包入账)/.test(t))type='income';
     let note='';
-    const mm=/(?:收款方|收款商户|商户名称|交易对方|付款给)\s*[:：]?\s*([^\n]{1,30})/.exec(t);
+    const mm=/(?:收款方|收款商户|商户名称|商家名称|商家|交易对方|付款给)\s*[:：]?\s*([^\n]{1,30}?)(?=(?:\s*(?:时间|日期|交易|订单|单号|金额|备注|支付方式))|$|\n)/.exec(t);
     if(mm)note=mm[1].trim();
     if(!note){
       const noise=/^(微信支付|支付宝|支付成功|付款成功|交易成功|账单详情|查看详情|支付金额|付款金额|交易单号|商户单号|当前状态|支付方式|收起|展开|账单|详情)$/;
@@ -7251,6 +7251,15 @@ const App={
       cleaned.sort((a,b)=>b.length-a.length);
       note=(cleaned[0]||'').slice(0,40);
     }
+    // 清洗备注里的支付品牌、日期时间与多余空白，只留下商户/用途
+    note=String(note||'')
+      .replace(/^(微信支付|支付宝|支付成功|付款成功|交易成功|收款方|收款商户|商家名称|商家)\s*[:：]?\s*/,'')
+      .replace(/\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?/g,'')
+      .replace(/(?:时间|日期)\s*[:：]?\s*[\d\-/:. ]+/g,'')
+      .replace(/(?:今天|昨天|今日)\s*/g,'')
+      .replace(/\d{1,2}[:：]\d{2}(?::\d{2})?/g,'')
+      .replace(/\s+\d{1,2}\s+\d{2}$/,'')
+      .replace(/\s+/g,' ').trim();
     return {amt,type,cat:this.catForNote(note)||catByKeywords(note+' '+t),note:note};
   },
   parseTextImport(){
@@ -7266,20 +7275,34 @@ const App={
     const lines=text.split(/[\n,，;；。]/);
     lines.forEach(line=>{
       line=line.trim();if(!line)return;
-      // Match amount：优先取带货币单位的数字（35元/¥28/12.5块），
-      // 兜底取「第一个不紧跟『年月日号』的数字」——避免「2026年聚会花了300」「3月15日花了100」把日期当金额
-      let amtMatch=line.match(/(?:¥|￥)?(\d+(?:\.\d{1,2})?)\s*(?:元|块)/);
-      if(!amtMatch)amtMatch=line.match(/(?:^|[^\d.])([+-]?\d+(?:\.\d{1,2})?)(?!\s*[年月日号])/);
+      // 金额识别分三层：带货币单位 → 带「元/块」 → 纯数字兜底。
+      // 兜底必须排除日期与百分比，且不能从长数字中间截一段（修复「2026年…」被读成 202、
+      // 「3月15日…」被读成 1 的回溯 bug）。
+      let amtMatch=line.match(/(?:¥|￥)\s*(\d+(?:\.\d{1,2})?)\s*(?:元|块)?/);
+      if(!amtMatch)amtMatch=line.match(/(\d+(?:\.\d{1,2})?)\s*(?:元|块)/);
+      if(!amtMatch){
+        const re=/(\d+(?:\.\d{1,2})?)/g;let t;
+        while((t=re.exec(line))){
+          const after=line.slice(t.index+t[0].length);
+          if(/^\s*(?:年|月|日|号|%)/.test(after))continue;  // 日期/百分比不是金额
+          if(/^[.\d]/.test(after))continue;                  // 长数字中间不截断
+          amtMatch=t;break;
+        }
+      }
       if(!amtMatch)return;
-      let amt=parseFloat(amtMatch[1]);
+      const amtRaw=parseFloat(amtMatch[1]);
+      if(!isFinite(amtRaw))return;
+      let amt=amtRaw;
       let type='expense';
       // 收入方向：只认明确的入账词；「理财」本身是买卖双向的（亏了500会误记成+500），
       // 由「收益/利息/分红/赚」等入账词决定方向，理财只作分类关键词
       if(amt<0||/(收入|到账|工资|薪水|红包|退款|返还|收益|利息|分红|盈利|赚)/.test(line)){
         type='income';amt=Math.abs(amt);
       }
+      // 只删掉金额本身，保留它前后的商户/备注文字
+      const note=(line.slice(0,amtMatch.index)+line.slice(amtMatch.index+amtMatch[0].length))
+        .replace(/[¥￥]/g,'').replace(/\s{2,}/g,' ').replace(/^[：:，,\s]+|[：:，,\s]+$/g,'').trim();
       // Guess category：先查商户分类记忆（用户改过的分类优先），再走全局关键词表
-      const note=line.replace(amtMatch[0],'').trim();
       const cat=this.catForNote(note)||catByKeywords(line);   // 都没命中就保持未分类
       results.push({amt,type,cat,note:note});
     });
@@ -7431,7 +7454,8 @@ const App={
     // ===== 恩格尔系数 =====
     const foodExp=expRecords.filter(r=>r.cat==='food').reduce((s,r)=>s+r.amt,0);
     const engel=expTotal>0?(foodExp/expTotal*100).toFixed(1):'0';
-    const engelLevel=parseFloat(engel)>59?'💰 温饱':parseFloat(engel)>50?'🌿 小康':parseFloat(engel)>40?'✨ 富裕':'👑 极富裕';
+    // 用描述性标签而不是「极富裕」：学生账本里房租/学费占比高时，低餐饮占比并不等于富裕
+    const engelLevel=parseFloat(engel)>59?'🍚 饮食为主':parseFloat(engel)>50?'🌿 温饱型':parseFloat(engel)>40?'✨ 小康型':parseFloat(engel)>30?'💼 宽裕型':'🥗 饮食占比低';
 
     // ===== 分类排行 =====
     const catTotals=this.sumByCat(expRecords);
@@ -7513,16 +7537,27 @@ const App={
     html+='<div><div style="font-size:13px;font-weight:600">恩格尔系数</div><div style="font-size:11px;color:var(--t3);margin-top:2px">餐饮支出占比</div></div>';
     html+='<div style="text-align:right"><div style="font-size:20px;font-weight:700" class="tabnum">'+engel+'%</div><div style="font-size:11px;color:var(--t2)">'+engelLevel+'</div></div></div>';
 
-    // 最该做的一件事：从最大分类直接算出可执行金额，避免"建议"停留在口号
+    // 最该做的一件事：优先从「可压缩」分类里选，房租/医疗/学费这类固定开销压不动
     if(sortedCats.length>0&&expTotal>0){
-      const topK=sortedCats[0][0],topAmt=sortedCats[0][1],tc=this.getCatData(topK);
-      const save=Math.round(topAmt*0.1);
-      html+='<div style="display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:16px;'+
-        'background:linear-gradient(135deg,rgba(98,89,214,.10),rgba(139,123,232,.06));border:1px solid rgba(98,89,214,.18)">'+
-        '<span style="font-size:20px">✂️</span><div style="flex:1;min-width:0">'+
-        '<div style="font-size:12.5px;font-weight:700">本月最该做的一件事</div>'+
-        '<div style="font-size:11.5px;color:var(--t2);line-height:1.55;margin-top:1px">把「'+tc.n+'」压 10%，本月能省约 <b style="color:var(--p)">¥'+save+'</b>（当前 ¥'+topAmt.toFixed(0)+'）</div>'+
-        '</div></div>';
+      const FIXED=['housing','medical','edu'];
+      const pick=sortedCats.find(([k])=>FIXED.indexOf(k)<0);
+      if(pick){
+        const topAmt=pick[1],tc=this.getCatData(pick[0]);
+        const save=Math.round(topAmt*0.1);
+        html+='<div style="display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:16px;'+
+          'background:linear-gradient(135deg,rgba(98,89,214,.10),rgba(139,123,232,.06));border:1px solid rgba(98,89,214,.18)">'+
+          '<span style="font-size:20px">✂️</span><div style="flex:1;min-width:0">'+
+          '<div style="font-size:12.5px;font-weight:700">本月最该做的一件事</div>'+
+          '<div style="font-size:11.5px;color:var(--t2);line-height:1.55;margin-top:1px">把「'+tc.n+'」压 10%，本月能省约 <b style="color:var(--p)">¥'+save+'</b>（当前 ¥'+topAmt.toFixed(0)+'）</div>'+
+          '</div></div>';
+      }else{
+        html+='<div style="display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:16px;'+
+          'background:rgba(98,89,214,.07);border:1px solid rgba(98,89,214,.14)">'+
+          '<span style="font-size:20px">🏠</span><div style="flex:1;min-width:0">'+
+          '<div style="font-size:12.5px;font-weight:700">本月主要是固定开销</div>'+
+          '<div style="font-size:11.5px;color:var(--t2);line-height:1.55;margin-top:1px">房租/水电/学费这类支出压不动；下月给餐饮、购物设个上限更容易见效</div>'+
+          '</div></div>';
+      }
     }
 
     // 消费排行（Top 3）

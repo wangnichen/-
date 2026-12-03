@@ -19,7 +19,7 @@ APP_ROOT="$(cd "$(dirname "$0")" && pwd)"
 PROJECT=$APP_ROOT/android
 OUTPUT=$APP_ROOT
 
-VERSION_CODE=48
+VERSION_CODE=49
 VERSION_NAME="4.0"
 
 # ====== 清理 ======
@@ -73,8 +73,8 @@ $BUILD_TOOLS/apksigner sign \
   --ks-pass "pass:$KS_PASS" \
   --key-pass "pass:$KS_PASS" \
   --ks-key-alias "$KS_ALIAS" \
-  --out $OUTPUT/xiaozhangben.apk \
+  --out $OUTPUT/suiyinji.apk \
   $PROJECT/build/apk/base.apk
 
-echo ">>> 完成! APK 已生成: $OUTPUT/xiaozhangben.apk"
-ls -lh $OUTPUT/xiaozhangben.apk
+echo ">>> 完成! APK 已生成: $OUTPUT/suiyinji.apk"
+ls -lh $OUTPUT/suiyinji.apk

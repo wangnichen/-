@@ -108,7 +108,7 @@ unzip -p SuiYinJi_v3.5.apk assets/index.html | md5sum
 md5sum index.html                                  # 两行应完全一致
 ```
 
-网页版同理：直接打开 Release 里的 `碎银记V3.5.html`，或解压 `碎银记V3.5发布包.zip` 按目录取用（`APK/`、`网页版/`、`参赛材料/`、`说明文档/`、`源码/`）。
+网页版同理：直接打开 Release 里的 `SuiYinJi_v3.5_web.html`，或解压 `SuiYinJi_v3.5_release.zip` 按目录取用（`APK/`、`网页版/`、`参赛材料/`、`说明文档/`、`源码/`）。
 
 ### 常见问题（构建踩坑）
 
@@ -174,7 +174,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ┌─ Android WebView 壳（com.xiaozhangben.app）
 │    手写构建链 aapt2 → javac → d8 → apksigner，不用 Gradle，构建只跑一个 bash 脚本
 │    壳层只做三件事：相册/相机本地文件桥、生命周期省电（后台暂停定时器与渲染）、返回键接管
-├─ 单文件前端 index.html（约 455KB，8000+ 行）
+├─ 单文件前端 index.html（约 458KB，8000+ 行）
 │    零框架、零构建、零外部请求；localStorage 持久化 + 数据版本号渲染缓存
 └─ 端侧 AI 运行时（assets/offline-ai/，单 ESM bundle）
      PP-OCR（OCR）+ ONNX Runtime Web + wllama（llama.cpp WASM）

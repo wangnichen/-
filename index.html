@@ -702,6 +702,76 @@ body.dk #statsWidgets.grid-view .widget-box{
 /* 报告里的数据小卡：统一玻璃底 + 上下内高光 */
 .ai-tile{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:18px;padding:10px;text-align:center;box-shadow:var(--glass-inset-top),var(--glass-inset-bottom)}
 
+/* ===== AI 悬浮球（构建 #44）=====
+   常驻右下角的一颗液态玻璃球，点开是端侧 AI 功能中枢。
+   只用一个 56px 元素：毛玻璃底 + 双径向高光 + 缓慢旋转的锥形反光，
+   低配档关闭反光动画、后台标签页暂停，避免常驻动画白烧 GPU。 */
+.ai-orb{position:fixed;right:16px;bottom:calc(88px + var(--safe));width:56px;height:56px;border-radius:50%;
+  border:1px solid var(--glass-border-strong);cursor:pointer;z-index:120;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(120% 120% at 30% 18%,rgba(255,255,255,.95),rgba(255,255,255,.30) 40%,transparent 64%),
+    radial-gradient(140% 140% at 80% 90%,rgba(139,123,232,.62),transparent 62%),
+    linear-gradient(150deg,rgba(126,114,222,.92),rgba(98,89,214,.96));
+  backdrop-filter:blur(16px) saturate(165%);-webkit-backdrop-filter:blur(16px) saturate(165%);
+  box-shadow:0 10px 26px rgba(80,70,180,.34),0 2px 6px rgba(20,16,50,.20),
+    inset 0 1px 0 rgba(255,255,255,.78),inset 0 -10px 18px rgba(38,26,110,.30);
+  transform:translateZ(0);contain:layout style;
+  transition:transform .24s var(--spring-bounce),box-shadow .24s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:0}
+.ai-orb::before{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 210deg at 50% 50%,transparent 0deg,rgba(255,255,255,.46) 34deg,transparent 82deg,rgba(255,255,255,.17) 180deg,transparent 232deg);
+  mix-blend-mode:screen;opacity:.72;animation:orbSheen 7s linear infinite}
+.ai-orb::after{content:'';position:absolute;inset:5px;border-radius:50%;pointer-events:none;
+  border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 0 12px rgba(255,255,255,.32)}
+.ai-orb svg{position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(40,28,110,.38))}
+.ai-orb:active{transform:scale(.92)}
+.ai-orb .orb-dot{position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--bg);box-shadow:0 0 0 2px rgba(52,199,89,.16);z-index:2}
+@keyframes orbSheen{to{transform:rotate(360deg)}}
+body.dk .ai-orb{border-color:rgba(180,172,250,.30)}
+body.lg-lite .ai-orb::before{animation:none;opacity:.5}
+body.doc-hidden .ai-orb::before{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.ai-orb::before{animation:none}}
+/* 桌面/大平板：把球收回 480px 机身内（与 Dock 同一包含块） */
+@media(min-width:520px){.ai-orb{right:calc(50% - 224px)}}
+@media(max-width:340px){.ai-orb{width:50px;height:50px;right:10px;bottom:calc(84px + var(--safe))}}
+
+/* ===== AI 中枢弹层（构建 #44）：一屏 AI 能力入口 ===== */
+.ai-hub-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;margin-bottom:14px;color:#fff;
+  background:linear-gradient(135deg,#5A51CF 0%,#7E72DE 58%,#9587EA 100%);
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 10px 26px rgba(98,89,214,.30),inset 0 1px 0 rgba(255,255,255,.42)}
+.ai-hub-hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 12% -25%,rgba(255,255,255,.45),transparent 55%),
+             radial-gradient(95% 75% at 92% 130%,rgba(255,255,255,.20),transparent 60%)}
+.ai-hub-hero>*{position:relative;z-index:1}
+.ai-hub-hero .ico{width:46px;height:46px;flex-shrink:0;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.40);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 10px rgba(28,18,88,.22)}
+.ai-hub-hero .t{font-size:16px;font-weight:700;letter-spacing:.2px}
+.ai-hub-hero .s{font-size:11px;opacity:.85;margin-top:2px}
+.ai-hub-live{margin-left:auto;flex-shrink:0;font-size:10px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;
+  background:rgba(52,199,89,.24);border:1px solid rgba(120,230,160,.52);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.ai-hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ai-hub-card{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:18px;text-align:left;
+  font-family:inherit;color:var(--text);cursor:pointer;
+  background:var(--glass-bg);border:1px solid var(--glass-border);
+  box-shadow:var(--glass-inset-top),var(--glass-inset-bottom);
+  transition:transform .16s var(--spring-bounce),background .2s,border-color .2s}
+.ai-hub-card:active{transform:scale(.96);background:var(--glass-bg-strong);border-color:var(--glass-border-strong)}
+.ai-hub-card .ci{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:var(--glass-bg-strong);border:1px solid var(--glass-border)}
+.ai-hub-card .ci svg{width:19px;height:19px;fill:none;stroke:var(--p);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ai-hub-card.ai .ci{background:linear-gradient(135deg,rgba(98,89,214,.18),rgba(139,123,232,.10));border-color:rgba(98,89,214,.28)}
+.ai-hub-card .cn{font-size:13.5px;font-weight:700;letter-spacing:.2px}
+.ai-hub-card .cd{font-size:11px;line-height:1.45;color:var(--t2)}
+.ai-hub-card .tag{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px;
+  color:var(--p);background:rgba(98,89,214,.10);border:1px solid rgba(98,89,214,.20)}
+body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160,152,240,.26)}
+.ai-hub-note{font-size:11px;line-height:1.6;text-align:center;color:var(--t3);margin-top:14px}
+@media(max-width:340px){.ai-hub-grid{gap:7px}.ai-hub-card{padding:10px}.ai-hub-card .cd{font-size:10.5px}.ai-hub-hero .s{font-size:10px;white-space:nowrap}}
+
 .achievements{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
 .ach-item{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px;border-radius:24px;background:var(--glass-bg);border:1px solid var(--glass-border);text-align:center;transition:all .2s var(--spring-bounce)}
 .ach-item:not(.locked){background:linear-gradient(135deg,rgba(98,89,214,.08),rgba(140,132,214,.05));border:1px solid rgba(98,89,214,.15)}
@@ -1601,7 +1671,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v3.5 · 构建 #43</div>
+        <div class="author-ver">碎银记 v3.6 · 构建 #44</div>
       </div>
     </div>
   </div>
@@ -1622,6 +1692,12 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <span class="nav-icon">👤</span><span class="nav-label">我的</span>
     </button>
   </div>
+
+  <!-- AI 悬浮球（构建 #44）：常驻右下角的液态玻璃球，点开是端侧 AI 功能中枢 -->
+  <button class="ai-orb" type="button" onclick="App.showAIHub()" aria-label="打开 AI 功能中枢" title="AI 功能中枢">
+    <svg viewBox="0 0 24 24" width="27" height="27" fill="none" aria-hidden="true" style="display:block"><path d="M7.6 3.4h8.8l4.2 5.8L12 21 3.4 9.2l4.2-5.8Z" fill="rgba(255,255,255,.26)" stroke="rgba(255,255,255,.97)" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.4 9.2h17.2M7.6 3.4 9 9.2l3 11.8 3-11.8 1.4-5.8" stroke="rgba(255,255,255,.78)" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    <span class="orb-dot" aria-hidden="true"></span>
+  </button>
 
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer"></div>
@@ -2082,11 +2158,11 @@ const App={
         '</div></div>'+
 
         '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:11px 13px;margin-bottom:12px;border:1px solid rgba(98,89,214,.15)">'+
-        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v3.5 新增</div>'+
+        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v3.6 新增</div>'+
         '<div style="font-size:12px;line-height:2;color:var(--t2)">'+
-        '🧊 液态玻璃 v4 · 卡片薄玻璃化，指尖柔光跟随<br>'+
-        '⚡ 快捷记账 · 常记开销首屏常驻，一按即记<br>'+
+        '💎 AI 悬浮球 · 点开就是六个 AI 能力入口<br>'+
         '🩺 AI三师会诊 · 三位AI医生联合问诊<br>'+
+        '🧊 液态玻璃 v6 · 大圆角与桌面悬浮屏<br>'+
         '🛡️ 数据双保险 · 每日自动快照，误删可一键回滚'+
         '</div></div>'+
 
@@ -7479,6 +7555,54 @@ const App={
     html+='</div>';// 关闭 ai-chat-box
 
     this.showModal(html,'sheet');
+  },
+
+  // ===== AI 中枢（构建 #44）=====
+  // 悬浮球点开的这一屏，把端侧 AI 能力集中成一个入口：
+  // 理财报告 / 三师会诊 / 对话追问属于"AI 生成"，拍照 / 文字 / 账单属于"AI 识别"。
+  // 全部在本机完成，不发起任何网络请求。
+  showAIHub(){
+    const n=this.getRecords().length;
+    // 线性图标统一用 SVG：不依赖系统 emoji 字体，各机型渲染一致，也更像"AI 工具面板"
+    const I={
+      consult:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3.4L9 5.5l3.5 13L15 12h6"/></svg>',
+      chat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.6 8.4 9.4 9.4 0 0 1-3.4-.6L4 21l1.4-4.1A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.4 3 8.4 8.4 0 0 1 21 11.5Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg>',
+      screenshot:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.2" r="3.4"/></svg>',
+      text:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 9.7-9.7a2.1 2.1 0 0 0 0-3l-.5-.5a2.1 2.1 0 0 0-3 0L5 15.5 4 20Z"/><path d="m14.5 6.5 3 3"/></svg>',
+      bill:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-2.3-1.6L14.4 21l-2.4-1.6L9.6 21l-2.3-1.6L5 21V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'
+    };
+    const card=(k,ic,cn,cd,ai)=>'<button type="button" class="ai-hub-card'+(ai?' ai':'')+'" onclick="App._aiHubGo(\''+k+'\')">'
+      +(ai?'<span class="tag">端侧 AI</span>':'')
+      +'<span class="ci">'+ic+'</span><span class="cn">'+cn+'</span><span class="cd">'+cd+'</span></button>';
+    const html='<h3>AI 中枢</h3>'
+      +'<div class="ai-hub-hero"><span class="ico">'+this.gem(26)+'</span>'
+      +'<div><div class="t">碎银 AI</div><div class="s">离线推理 · 数据不出手机</div></div>'
+      +'<span class="ai-hub-live">● 本机运行</span></div>'
+      +'<div class="ai-hub-grid">'
+      +card('report',this.gem(20,'p'),'理财报告','本月评分 · 洞察 · 建议',true)
+      +card('consult',I.consult,'三师会诊','三位顾问流水线诊断',true)
+      +card('chat',I.chat,'问问 AI','对话式追问你的账本',true)
+      +card('screenshot',I.screenshot,'拍照识别','小票拍照自动记账',false)
+      +card('text',I.text,'文字导入','一句话自动拆成账目',false)
+      +card('bill',I.bill,'账单导入','微信 / 支付宝 CSV',false)
+      +'</div>'
+      +'<div class="ai-hub-note">'+(n?'当前账本 '+n+' 笔 · ':'')+'识别与推理全部在本机完成，不联网也能用</div>';
+    this.showModal(html,'sheet');
+  },
+  // 中枢入口统一先关弹层、等 250ms 离场动画结束再开下一个，避免两个弹层互相摘 show 类
+  _aiHubGo(k){
+    if(k==='report'||k==='chat'){
+      if(this.getRecords().length===0){this.showToast('先记几笔，AI 才有账可分析');return}
+      this.closeModal();setTimeout(()=>this.showAIReport(),250);return;
+    }
+    if(k==='consult'){
+      if(this.getRecords().length===0){this.showToast('先记几笔，再来会诊');return}
+      this.closeModal();
+      setTimeout(()=>{this.showAIReport();setTimeout(()=>this._aiConsultToggle(),280);},250);
+      return;
+    }
+    const fn={screenshot:'showScreenshotImport',text:'showTextImport',bill:'showBillImport'}[k];
+    if(fn){this.closeModal();setTimeout(()=>this[fn](),250);}
   },
 
   // ===== 碎银签：每日财运签 =====

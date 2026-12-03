@@ -27,6 +27,7 @@
 - **记账核心**：支出 / 收入、分类（可不选＝真未分类）、备注、日期补记、预算、储蓄目标
 - **端侧离线 AI**：PP-OCRv6 tiny 小票识别 + Qwen2.5-0.5B-Instruct（Q4_K_M，469MB）对话记账与理财报告，wllama（llama.cpp WASM）推理
 - **AI 三师会诊（多 Agent 财务看板）**：记账师 / 分析师 / 毒舌教练三位端侧顾问依次会诊同一账本，泳道看板呈现流水线状态与逐 token 流式输出，主持人自动合并为 3 条行动清单
+- **AI 悬浮球 + AI 中枢（构建 #44）**：右下角常驻一颗液态玻璃球，点开是一屏 AI 能力面板——理财报告、三师会诊、对话追问、拍照识别、文字导入、账单 CSV 六个入口一屏直达；球体用毛玻璃 + 高低光 + 缓慢旋转反光，低配档与后台自动停动画，不额外占 GPU
 - **统计可视化**：饼图、趋势、分类排行、时光轴、星图、万花筒、月度 AI 报告、记账人格测试
 - **预算管家**：月末日均外推预测、今日安全可花额度、三色超支预警，与 AI 报告上下文联动
 - **快捷记账条（构建 #40）**：把「吹头发 ¥30」「午饭 ¥15」这类固定开销做成「记一笔」上方的宽卡双列，一眼可见、点一下就记一笔（带按压缩放 + 高亮反馈）；右上角「管理」可逐条增删，不再藏在折叠面板里
@@ -46,7 +47,7 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | [Release v3.5 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v3.5) `SuiYinJi_v3.5.apk` | versionCode 43，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v3.6 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v3.6) `SuiYinJi_v3.6.apk` | versionCode 44，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 开发过程记录 | [`docs/PROMPT_HISTORY.md`](docs/PROMPT_HISTORY.md) | 5 条完整链：需求快照 → 方案 → 纠偏 → 落地 → 实测 |
 | 版本记录 | [`CHANGELOG.md`](CHANGELOG.md) | 每轮改动的现象、根因、修复与实测结论 |
@@ -93,22 +94,24 @@ adb install xiaozhangben.apk
 
 ### 方式三：直接用发布包（无需构建）
 
-不想装 JDK / Android SDK 的话，[Release v3.5](https://github.com/wangnichen/sui-yin-ji/releases/tag/v3.5) 已提供构建好的产物：
+不想装 JDK / Android SDK 的话，[Release v3.6](https://github.com/wangnichen/sui-yin-ji/releases/tag/v3.6) 已提供构建好的产物：
 
 ```bash
 # 1. 下载（浏览器打开亦可）
-curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v3.5/SuiYinJi_v3.5.apk
+curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v3.6/SuiYinJi_v3.6.apk
 
 # 2. 校验签名与版本号
-apksigner verify --print-certs SuiYinJi_v3.5.apk
-aapt2 dump badging SuiYinJi_v3.5.apk | head -2      # 应显示 versionCode='43'
+apksigner verify --print-certs SuiYinJi_v3.6.apk
+aapt2 dump badging SuiYinJi_v3.6.apk | head -2      # 应显示 versionCode='44'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
-unzip -p SuiYinJi_v3.5.apk assets/index.html | md5sum
+unzip -p SuiYinJi_v3.6.apk assets/index.html | md5sum
 md5sum index.html                                  # 两行应完全一致
 ```
 
-网页版同理：直接打开 Release 里的 `SuiYinJi_v3.5_web.html`，或解压 `SuiYinJi_v3.5_release.zip` 按目录取用（`APK/`、`网页版/`、`参赛材料/`、`说明文档/`、`源码/`）。
+网页版同理：直接打开 Release 里的 `SuiYinJi_v3.6_web.html`，或解压 `SuiYinJi_v3.6_release.zip` 按目录取用（`APK/`、`网页版/`、`参赛材料/`、`说明文档/`、`源码/`）。
+
+> **从 v3.5 升级注意**：v3.6 使用了全新的构建签名（原 keystore 已不可用），与 v3.5 的签名不同。Android 不允许签名变化的覆盖安装，请先卸载旧版再安装 v3.6。账本数据存在应用私有目录，卸载会一并删除，请在卸载前于「我的 → 数据备份与恢复」导出备份或复制账本 JSON，装好新版后再导入。
 
 ### 常见问题（构建踩坑）
 
@@ -206,7 +209,8 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 
 | 版本 | versionCode | 主题 |
 | --- | --- | --- |
-| [v3.5](CHANGELOG.md#v3-5) | 43 | 液态玻璃 v5/v6、大圆角体系、桌面悬浮屏、顶栏北京时间到秒、移除外部校时（当前发布） |
+| [v3.6](CHANGELOG.md#v3-6) | 44 | AI 悬浮球 + 液态玻璃 AI 中枢、AI 能力一屏直达、常驻动画性能收口（当前发布） |
+| [v3.5](CHANGELOG.md#v3-5) | 43 | 液态玻璃 v5/v6、大圆角体系、桌面悬浮屏、顶栏北京时间到秒、移除外部校时 |
 | [v3.0](CHANGELOG.md#v3-0) | 38 | 预算管家、本地自动快照、28 项体检修复、端侧 AI 按需加载、账单 CSV 导入 |
 | [v2.9](CHANGELOG.md#v2-9) | 15 | 滑块按住拖动、横滑方向锁定放宽 |
 | [v2.8](CHANGELOG.md#v2-8) | 14 | 不选分类＝真未分类 |

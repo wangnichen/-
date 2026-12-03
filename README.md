@@ -27,9 +27,11 @@
 - **记账核心**：支出 / 收入、分类（可不选＝真未分类）、备注、日期补记、预算、储蓄目标
 - **端侧离线 AI**：PP-OCRv6 tiny 小票识别 + Qwen2.5-0.5B-Instruct（Q4_K_M，469MB）对话记账与理财报告，wllama（llama.cpp WASM）推理
 - **AI 三师会诊（多 Agent 财务看板）**：记账师 / 分析师 / 毒舌教练三位端侧顾问依次会诊同一账本，泳道看板呈现流水线状态与逐 token 流式输出，主持人自动合并为 3 条行动清单
-- **AI 悬浮球 + AI 中枢（v4.0 · 构建 #50）**：像系统悬浮球一样**按住拖动、松手贴边半隐藏（露 56%，图标半露可辨）**，位置与所在边记住，横竖屏自动回夹；球体走全站同一套 **SDF 液态玻璃折射**（圆形位移图 + 三通道色散 + 菲涅尔高光，高光跟手、拖拽轻微形变），低配/门控失败自动退回普通玻璃；点开是一屏 AI 能力面板——理财报告、三师会诊、对话追问、拍照识别、文字导入、账单 CSV 六个入口，带**模型状态与一键预热**、上次使用记忆
+- **AI 悬浮球 + AI 中枢（v4.0 · 构建 #51）**：像系统悬浮球一样**按住拖动、松手贴边半隐藏（露 46%，图标半露可辨）**，位置与所在边记住，横竖屏自动回夹；**页面滚动时球自动缩小变淡给内容让路，停滚恢复**；球体走全站同一套 **SDF 液态玻璃折射**（圆形位移图 + 三通道色散 + 菲涅尔高光，高光跟手、拖拽轻微形变），低配/门控失败自动退回普通玻璃；点开是一屏 AI 能力面板——理财报告、三师会诊、对话追问、拍照识别、文字导入、账单 CSV 六个入口，带**模型状态与一键预热**、上次使用记忆
 - **AI 对话与报告增强（构建 #50）**：8 类问题本地秒答（花哪了 / 最大一笔 / 今天花了多少 / 预算剩余 / 记账习惯 / 收入结余 / 省钱建议 / 分类占比），6 个快捷问题；理财报告新增「本月最该做的一件事」，直接算出最大分类压 10% 能省多少钱；三师会诊的兜底结论改为按账本数据生成
 - **订阅管家（构建 #50）**：会员、月租、话费这类每月固定扣款集中管理，记名称/金额/扣款日；到期点「记一笔」按当天入账，本月已记自动置灰防重复，主页显示每月合计
+- **借还记录（构建 #51）**：室友 AA、朋友借钱的独立小账本，借出/借入分开记、按天汇总「待收回 / 待归还」，还清一键结清，与日常收支互不混淆
+- **连续记账打卡（构建 #51）**：碎银时钟实时显示「🔥连续 N 天」，数据不变不重算（与今日支出同键缓存）
 - **月度战报（构建 #50）**：AI 报告一键生成 600×900 分享卡，含收支、结余、支出 TOP3、最该做的一件事与最大一笔，可保存 PNG 分享
 - **统计可视化**：饼图、趋势、分类排行、时光轴、星图、万花筒、月度 AI 报告、记账人格测试
 - **预算管家**：月末日均外推预测、今日安全可花额度、三色超支预警，与 AI 报告上下文联动
@@ -50,15 +52,15 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0) `SuiYinJi_v4.0.apk` | versionCode 50，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0) `SuiYinJi_v4.0.apk` | versionCode 51，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
 | 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
-| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 九个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
+| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
 | 性能与适配 | [`docs/performance.md`](docs/performance.md) | 适配断点、性能预算、降级策略与实测数据 |
 | 演示脚本 | [`docs/05-script.md`](docs/05-script.md) | 5 分钟解说词（3 分钟功能 + 2 分钟 AI 协同），字幕见 [`demo/subtitle.srt`](demo/subtitle.srt) |
-| 截图 | [`screenshots/`](screenshots/) | 十张 390×844 界面截图（浅色 / 深色 / AI 中枢 / 订阅管家 / 战报） |
+| 截图 | [`screenshots/`](screenshots/) | 十一张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还记录 / 订阅管家 / 战报） |
 
 ## 10 分钟复现指南
 
@@ -104,7 +106,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0/SuiYinJ
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='50'
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='51'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v4.0.apk assets/index.html | md5sum
@@ -211,7 +213,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 
 | 版本 | versionCode | 主题 |
 | --- | --- | --- |
-| [v4.0](CHANGELOG.md#v4-0) | 50 | 参赛冲刺版：订阅管家、月度战报分享卡、悬浮球贴边 46% + SDF 液态玻璃、AI 中枢模型预热、本地秒答（当前发布） |
+| [v4.0](CHANGELOG.md#v4-0) | 51 | 参赛冲刺版：借还记录、连续记账打卡、悬浮球滚动让路、欢迎页重排、订阅管家、月度战报（当前发布） |
 | [v3.6](CHANGELOG.md#v3-6) | 44 | AI 悬浮球 + 液态玻璃 AI 中枢、AI 能力一屏直达、常驻动画性能收口 |
 | [v3.5](CHANGELOG.md#v3-5) | 43 | 液态玻璃 v5/v6、大圆角体系、桌面悬浮屏、顶栏北京时间到秒、移除外部校时 |
 | [v3.0](CHANGELOG.md#v3-0) | 38 | 预算管家、本地自动快照、28 项体检修复、端侧 AI 按需加载、账单 CSV 导入 |

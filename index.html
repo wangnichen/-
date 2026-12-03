@@ -707,7 +707,7 @@ body.dk #statsWidgets.grid-view .widget-box{
    像系统悬浮球一样：按住拖动、松手贴边吸附并半隐藏（只露一小半）；
    点隐藏的半边会先弹出完整球体并打开中枢，拖出即恢复。
    定位由 JS 用 left/top 驱动；拖拽中禁过渡、暂停反光动画省 GPU。 */
-.ai-orb{position:fixed;left:calc(100% - 72px);top:calc(100% - 144px - var(--safe));width:56px;height:56px;border-radius:50%;
+.ai-orb{position:fixed;left:calc(100% - 72px);top:calc(100% - 180px - var(--safe));width:56px;height:56px;border-radius:50%;
   border:1px solid var(--glass-border-strong);cursor:grab;z-index:120;
   --orb-lx:32%;--orb-ly:20%;
   display:flex;align-items:center;justify-content:center;
@@ -740,6 +740,10 @@ body.dk #statsWidgets.grid-view .widget-box{
 /* 贴边半隐藏：露 56%，降透明度但仍可点；玻璃档加一圈边缘光，像系统悬浮球的"把手" */
 .ai-orb.hidden-orb{opacity:.8}
 .ai-orb.hidden-orb::before{opacity:.55}
+/* 页面滚动时球缩成小圆点并变淡，给内容让路（像系统悬浮球滚屏时的行为）；
+   停止滚动 500ms 后恢复。拖拽中不生效 */
+.ai-orb.orb-scroll{transform:scale(.62) translateZ(0);opacity:.5}
+.ai-orb.orb-scroll::before{opacity:.3}
 body.lg-sdf .ai-orb.hidden-orb{opacity:.9;
   box-shadow:0 8px 22px rgba(80,70,180,.28),0 2px 6px rgba(20,16,50,.16),
     0 0 18px rgba(139,123,232,.30),
@@ -920,6 +924,10 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
 .modal-overlay{position:fixed;inset:0;background:rgba(20,18,35,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:9990;display:none;align-items:center;justify-content:center;animation:fadeIn .2s ease;padding:28px}
 .modal-overlay.show{display:flex}
 .modal-overlay.sheet{align-items:flex-end;padding:0}
+/* 欢迎页这类内容较长的弹窗：上限放宽到 84vh，避免底部被裁切（构建 #51） */
+.modal-overlay.tall .modal{max-height:84vh}
+/* 矮屏（如 320×700）：84vh 仍放不下欢迎页，直接贴满可用高度 */
+@media(max-height:760px){.modal-overlay.tall .modal{max-height:calc(100vh - 18px)}}
 .modal{position:relative;background:rgba(255,255,255,.86);backdrop-filter:blur(16px) saturate(125%);-webkit-backdrop-filter:blur(16px) saturate(125%);border:1px solid rgba(255,255,255,.9);border-radius:30px;padding:0;width:min(330px,86vw);max-height:70vh;display:flex;flex-direction:column;min-height:0;box-shadow:0 24px 64px rgba(30,30,60,.28),var(--glass-inset-top),var(--glass-contact);animation:scaleIn var(--t-normal) var(--spring-overshoot);overflow:hidden}
 .modal::before{content:'';position:absolute;inset:0;padding:16px;border-radius:30px;pointer-events:none;z-index:0;
   background:linear-gradient(150deg,rgba(255,255,255,.75),rgba(255,255,255,.06) 45%,rgba(255,255,255,.40));
@@ -1719,6 +1727,9 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="menu-item" onclick="App.showSubsModal()">
         <span class="menu-icon">🔁</span><span class="menu-text">订阅管家</span><span class="menu-right" id="subsLabel">未设置</span><span class="menu-arrow">›</span>
       </div>
+      <div class="menu-item" onclick="App.showLoansModal()">
+        <span class="menu-icon">🤝</span><span class="menu-text">借还记录</span><span class="menu-right" id="loansLabel" style="font-size:12px;color:var(--t3)"></span><span class="menu-arrow">›</span>
+      </div>
       <div class="menu-item" onclick="App.showCapsule()">
         <span class="menu-icon">📮</span><span class="menu-text">时间胶囊</span><span class="menu-arrow">›</span>
       </div>
@@ -1746,7 +1757,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v4.0 · 构建 #50</div>
+        <div class="author-ver">碎银记 v4.0 · 构建 #51</div>
       </div>
     </div>
   </div>
@@ -2200,54 +2211,45 @@ const App={
     if(s.welcomeVer===ver)return;
     setTimeout(()=>{
       this.showModal(
-        '<div style="text-align:center;padding:4px 0 14px">'+
-        '<div style="font-size:48px;margin-bottom:6px;animation:bounce .6s var(--spring-bounce)">🪙</div>'+
-        '<div style="font-size:19px;font-weight:700">嗨，欢迎来到碎银记</div>'+
-        '<div style="font-size:12px;color:var(--t2);margin-top:4px">从今天起，和你的钱好好相处 🌱</div>'+
+        '<div style="text-align:center;padding:0 0 8px">'+
+        '<div style="font-size:28px;margin-bottom:2px;animation:bounce .6s var(--spring-bounce)">🪙</div>'+
+        '<div style="font-size:18px;font-weight:700">嗨，欢迎来到碎银记</div>'+
+        '<div style="font-size:11.5px;color:var(--t2);margin-top:2px">从今天起，和你的钱好好相处 🌱</div>'+
         '</div>'+
 
-        '<div style="background:linear-gradient(135deg,rgba(98,89,214,.08),rgba(139,128,230,.08));border-radius:14px;padding:13px 14px;margin-bottom:12px;border:1px solid rgba(98,89,214,.12)">'+
-        '<div style="font-size:13px;line-height:1.9">'+
+        '<div style="background:linear-gradient(135deg,rgba(98,89,214,.08),rgba(139,128,230,.08));border-radius:14px;padding:9px 12px;margin-bottom:8px;border:1px solid rgba(98,89,214,.12)">'+
+        '<div style="font-size:12.5px;line-height:1.7">'+
         '我是 <b style="color:var(--p)">三江学院</b> 计算机科学与技术专业的<br>'+
-        '大一学生，用 Trae + DeepSeek 打磨出这个小工具。<br>'+
-        '账目只保存在这台设备上——<br>'+
-        '所有碎银都住在你的手机里 🏠<br>'+
-        '愿它陪你把日子过得明明白白 🌱'+
+        '大一学生，用 Trae + DeepSeek 打磨出这个小工具。'+
         '</div></div>'+
 
-        '<div style="background:var(--glass-bg);border-radius:12px;padding:11px 13px;margin-bottom:12px">'+
-        '<div style="font-weight:700;color:var(--green);font-size:13px;margin-bottom:7px">🛡️ 隐私放一百个心</div>'+
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;font-size:12px;color:var(--t2)">'+
+        '<div style="background:var(--glass-bg);border-radius:12px;padding:8px 12px;margin-bottom:8px">'+
+        '<div style="font-weight:700;color:var(--green);font-size:12.5px;margin-bottom:4px">🛡️ 隐私放一百个心</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
         '<div>✓ 数据只存本地</div><div>✓ 不上传服务器</div>'+
         '<div>✓ 不收集信息</div><div>✓ 无需注册登录</div>'+
         '</div></div>'+
 
-        '<div style="background:var(--glass-bg);border-radius:12px;padding:11px 13px;margin-bottom:12px">'+
-        '<div style="font-weight:700;font-size:13px;margin-bottom:7px">✨ 它能帮你做这些</div>'+
-        '<div style="font-size:12px;line-height:2;color:var(--t2)">'+
-        '📊 消费统计 · 钱花哪了一眼看清<br>'+
-        '<span style="display:inline-flex;vertical-align:-3px;margin-right:5px">'+this.gem(14,'p')+'</span>AI 理财顾问 · 给财务打分<br>'+
-        '🎯 存钱目标 · 进度慢慢涨<br>'+
-        '📷 截图识别 · 拍一下就记好<br>'+
-        '🧠 文字导入 · 粘贴自动识别<br>'+
-        '🔁 订阅管家 · 月租会员到期一键记账<br>'+
-        '🏆 成就系统 · 记账也能拿徽章<br>'+
-        '📅 消费日历 · 每日热力图'+
+        '<div style="background:var(--glass-bg);border-radius:12px;padding:8px 12px;margin-bottom:8px">'+
+        '<div style="font-weight:700;font-size:12.5px;margin-bottom:4px">✨ 它能帮你做这些</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
+        '<div>📊 消费统计</div><div>💎 AI 理财顾问</div>'+
+        '<div>🎯 存钱目标</div><div>📷 截图识别</div>'+
+        '<div>🧠 文字导入</div><div>🔁 订阅管家</div>'+
+        '<div>🏆 成就系统</div><div>📅 消费日历</div>'+
         '</div></div>'+
 
-        '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:11px 13px;margin-bottom:12px;border:1px solid rgba(98,89,214,.15)">'+
-        '<div style="font-weight:700;color:var(--p);font-size:13px;margin-bottom:7px">🆕 v4.0 参赛版</div>'+
-        '<div style="font-size:12px;line-height:2;color:var(--t2)">'+
-        '💎 AI 悬浮球 · 可拖动贴边隐藏，一屏直达六个 AI 能力<br>'+
-        '🩺 AI三师会诊 · 三位AI医生联合问诊<br>'+
-        '🧊 液态玻璃 v6 · 大圆角与桌面悬浮屏<br>'+
-        '🛡️ 数据双保险 · 每日自动快照，误删可一键回滚'+
+        '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:8px 12px;margin-bottom:8px;border:1px solid rgba(98,89,214,.15)">'+
+        '<div style="font-weight:700;color:var(--p);font-size:12.5px;margin-bottom:4px">🆕 v4.0 参赛版</div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
+        '<div>💎 AI 悬浮球</div><div>🩺 三师会诊</div>'+
+        '<div>🧊 液态玻璃</div><div>🛡️ 自动快照</div>'+
         '</div></div>'+
 
-        '<div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.7;padding:2px 0 6px">'+
+        '<div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.6;padding:0">'+
         '账目数据只存本机 · 不上传 · 不售卖<br>'+
         '<span style="color:var(--p)">愿它陪你把日子过得明明白白 ✨</span>'+
-        '</div>'
+        '</div>','tall'
       );
       s.welcomeVer=ver;
       this.saveSettings(s);
@@ -2950,9 +2952,14 @@ const App={
         const key=today+':'+this._ver;
         if(this._ccSubKey!==key){
           this._ccSubKey=key;
-          this._ccSubVal=this.getRecords().filter(r=>r.date.startsWith(today)&&r.type==='expense').reduce((s,r)=>s+r.amt,0);
+          const recs=this.getRecords();
+          this._ccSubVal=recs.filter(r=>r.date.startsWith(today)&&r.type==='expense').reduce((s,r)=>s+r.amt,0);
+          // 连续记账天数与今日支出同键缓存：checkStreak 要遍历全账本建 Set，
+          // 每秒跑一次对长账本是浪费，数据不变就不重算
+          this._ccStreakVal=this.checkStreak(recs);
         }
-        cc.sub.textContent=this._ccSubVal>0?('今日已花 ¥'+this._ccSubVal.toFixed(1)):'今日尚未记账';
+        const streakTxt=this._ccStreakVal>=2?' · 🔥连续'+this._ccStreakVal+'天':'';
+        cc.sub.textContent=(this._ccSubVal>0?('今日已花 ¥'+this._ccSubVal.toFixed(1)):'今日尚未记账')+streakTxt;
       }
       if(cc.poem){
         const poems=['一寸光阴一寸金','劝君惜取少年时','碎银几两，可解万种慌张','人间烟火气，最抚凡人心','记账一时爽，\n一直记一直爽','积少成多，聚沙成塔'];
@@ -3141,7 +3148,7 @@ const App={
     const o=document.getElementById('modalOverlay');
     const c=document.getElementById('modalContent');
     this._avatarSheet=false;
-    o.className='modal-overlay show'+(type==='sheet'?' sheet':'');
+    o.className='modal-overlay show'+(type==='sheet'?' sheet':'')+(type==='tall'?' tall':'');
     document.body.classList.add('modal-open');
     // 清掉上一个弹窗的关闭定时器：closeModal 的 200ms 动画定时器若在开新弹窗后才到点，
     // 会把刚 show 的新弹窗重新摘掉（点遮罩关闭后立刻弹新框的竞态，构建 #29 补齐）
@@ -3496,15 +3503,21 @@ const App={
       filtered=filtered.filter(r=>r.cat===filterKey);
     }
 
-    // Render filters
-    const allCats=[...EC,...IC.filter(k=>!EC.includes(k))];
-    const uniqueCats=[...new Set(allCats)];
+    // Render filters —— 标签组是静态的（全部/今天/本周/本月 + 分类常量），
+    // 只在首次构建一次 DOM；之后每次渲染只切换 active 类，
+    // 旧版搜索/筛选时每敲一个字都 innerHTML 重建整组标签（构建 #51 性能优化）
     const ft=document.getElementById('filterTags');
-    ft.innerHTML='<button class="filter-tag'+(filterKey==='all'?' active':'')+'" onclick="App.filterKey=\'all\';App.renderBills()">全部</button>'+
-      '<button class="filter-tag'+(filterKey==='today'?' active':'')+'" onclick="App.filterKey=\'today\';App.renderBills()">今天</button>'+
-      '<button class="filter-tag'+(filterKey==='week'?' active':'')+'" onclick="App.filterKey=\'week\';App.renderBills()">本周</button>'+
-      '<button class="filter-tag'+(filterKey==='month'?' active':'')+'" onclick="App.filterKey=\'month\';App.renderBills()">本月</button>'+
-      uniqueCats.map(k=>{const c=this.getCatData(k);return '<button class="filter-tag'+(filterKey===k?' active':'')+'" onclick="App.filterKey=\''+k+'\';App.renderBills()">'+c.i+' '+c.n+'</button>'}).join('');
+    if(!this._ftBuilt){
+      this._ftBuilt=true;
+      const allCats=[...EC,...IC.filter(k=>!EC.includes(k))];
+      const uniqueCats=[...new Set(allCats)];
+      ft.innerHTML='<button class="filter-tag" data-key="all" onclick="App.filterKey=\'all\';App.renderBills()">全部</button>'+
+        '<button class="filter-tag" data-key="today" onclick="App.filterKey=\'today\';App.renderBills()">今天</button>'+
+        '<button class="filter-tag" data-key="week" onclick="App.filterKey=\'week\';App.renderBills()">本周</button>'+
+        '<button class="filter-tag" data-key="month" onclick="App.filterKey=\'month\';App.renderBills()">本月</button>'+
+        uniqueCats.map(k=>{const c=this.getCatData(k);return '<button class="filter-tag" data-key="'+k+'" onclick="App.filterKey=\''+k+'\';App.renderBills()">'+c.i+' '+c.n+'</button>'}).join('');
+    }
+    ft.querySelectorAll('.filter-tag').forEach(b=>b.classList.toggle('active',b.getAttribute('data-key')===String(filterKey)));
 
     // Render list
     const list=document.getElementById('billList');
@@ -6013,6 +6026,7 @@ const App={
     this.renderGoals();
     this.renderBudgetLabel();
     this.renderSubsLabel();
+    this.renderLoansLabel();
     // 碎银签状态
     const fl=document.getElementById('fortuneLabel');
     if(fl){
@@ -6575,6 +6589,115 @@ const App={
     this.showSubsModal();
     if(this.curPage==='bills')this.renderBills();
     else if(this.curPage==='stats')this.renderStats();
+  },
+
+  // ===== 借还记录（构建 #51）：室友 AA、借钱还钱的小账本 =====
+  // 独立于主账本：借款不混进收支统计，还清与否单独标记；
+  // 顶部汇总「待收回 / 待归还」，一目了然谁欠谁。
+  getLoans(){return this._load('loans',[])},
+  saveLoans(v){this._save('loans',v)},
+  renderLoansLabel(){
+    const el=document.getElementById('loansLabel');
+    if(!el)return;
+    const loans=this.getLoans().filter(l=>!l.settled);
+    const recv=loans.filter(l=>l.dir==='lend').reduce((a,l)=>a+l.amt,0);
+    const pay=loans.filter(l=>l.dir==='borrow').reduce((a,l)=>a+l.amt,0);
+    if(!loans.length){el.textContent='';return}
+    el.textContent=(recv>0?'待收 ¥'+recv.toFixed(0)+' ':'')+(pay>0?'待还 ¥'+pay.toFixed(0):'');
+  },
+  showLoansModal(){
+    // 未结清排最前（按创建时间倒序），已结清沉底——待处理的一眼可见
+    const loans=this.getLoans().slice().sort((a,b)=>Number(a.settled===true)-Number(b.settled===true)||(b.ts||0)-(a.ts||0));
+    const active=loans.filter(l=>!l.settled);
+    const recv=active.filter(l=>l.dir==='lend').reduce((a,l)=>a+l.amt,0);
+    const pay=active.filter(l=>l.dir==='borrow').reduce((a,l)=>a+l.amt,0);
+    let rows=loans.map(l=>{
+      const dirTxt=l.dir==='lend'?'借出':'借入';
+      const dirCls=l.dir==='lend'?'color:var(--orange)':'color:var(--blue)';
+      return '<div class="sub-row"'+(l.settled?' style="opacity:.55"':'')+'><div class="sub-main">'
+        +'<div class="sub-name">'+this.escapeHtml(l.name)
+        +(l.note?'<span style="font-weight:400;font-size:11px;color:var(--t3)"> · '+this.escapeHtml(l.note)+'</span>':'')
+        +'</div>'
+        +'<div class="sub-meta"><span style="'+dirCls+';font-weight:600">'+dirTxt+'</span> ¥'+l.amt.toFixed(2)+' · '+l.date+(l.settled?' · 已结清':'')+'</div></div>'
+        +'<div class="sub-actions">'
+        +(l.settled
+          ?'<button type="button" class="sub-btn" onclick="App.toggleLoan(\''+l.id+'\')">恢复</button>'
+          :'<button type="button" class="sub-btn solid" onclick="App.toggleLoan(\''+l.id+'\')">结清</button>')
+        +'<button type="button" class="sub-btn" onclick="App.delLoan(\''+l.id+'\')">删</button>'
+        +'</div></div>';
+    }).join('');
+    const html='<h3>借还记录</h3>'
+      +'<p style="font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 4px">室友 AA、朋友借钱，记在这里，不和日常收支混在一起；还清了点「结清」。</p>'
+      +(active.length
+        ? '<div class="bak-sub" style="margin:6px 0 2px">未结清 '+active.length+' 笔 · '+(recv>0?'待收回 ¥'+recv.toFixed(2)+' ':'')+(pay>0?'待归还 ¥'+pay.toFixed(2):'')+'</div>'+rows
+        : (loans.length?rows:'<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有借还记录，AA 饭局和借的钱都记这里</p>'))
+      +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showLoanForm()">＋ 记一笔借还</button>';
+    this.showModal(html);
+  },
+  showLoanForm(id){
+    const l=id?this.getLoans().find(x=>x.id===id):null;
+    const esc=v=>this.escapeHtml(String(v==null?'':v));
+    const html='<h3>'+(l?'编辑借还':'记一笔借还')+'</h3>'
+      +'<div class="qf-tip">借出＝别人欠你；借入＝你欠别人。结清后不再计入汇总。</div>'
+      +'<div class="qf-row" style="grid-template-columns:56px 1fr"><label>类型</label>'
+      +'<div style="display:flex;gap:8px">'
+      +'<button type="button" id="loanDirL" class="sub-btn'+(l&&l.dir==='lend'?' solid':'')+'" style="flex:1;height:34px" onclick="document.getElementById(\'loanDirB\').classList.remove(\'solid\');this.classList.add(\'solid\')">借出</button>'
+      +'<button type="button" id="loanDirB" class="sub-btn'+(l&&l.dir==='borrow'?' solid':'')+'" style="flex:1;height:34px" onclick="document.getElementById(\'loanDirL\').classList.remove(\'solid\');this.classList.add(\'solid\')">借入</button>'
+      +'</div></div>'
+      +'<div class="qf-row"><label>对象</label><input id="loanName" type="text" maxlength="12" placeholder="如：室友小李" value="'+(l?esc(l.name):'')+'"></div>'
+      +'<div class="qf-row"><label>金额</label><input id="loanAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="'+(l?esc(l.amt):'')+'"></div>'
+      +'<div class="qf-row"><label>日期</label><input id="loanDate" type="date" value="'+(l?esc(l.date):dstr(new Date()))+'"></div>'
+      +'<div class="qf-row"><label>备注</label><input id="loanNote" type="text" maxlength="20" placeholder="如：聚餐 AA（可选）" value="'+(l?esc(l.note):'')+'"></div>'
+      +'<button class="btn-primary" onclick="App.saveLoan(\''+(id||'')+'\')">保存</button>';
+    this.showModal(html);
+  },
+  saveLoan(id){
+    const nameEl=document.getElementById('loanName'),amtEl=document.getElementById('loanAmt'),
+      dateEl=document.getElementById('loanDate'),noteEl=document.getElementById('loanNote');
+    const name=nameEl?nameEl.value.trim():'';
+    const amt=amtEl?parseFloat(amtEl.value):NaN;
+    const date=dateEl?dateEl.value:dstr(new Date());
+    const note=noteEl?noteEl.value.trim():'';
+    const dir=document.getElementById('loanDirB')&&document.getElementById('loanDirB').classList.contains('solid')?'borrow':'lend';
+    if(!name){this.showToast('请填写对象');return}
+    if(!(amt>0)){this.showToast('请输入有效金额');return}
+    const loans=this.getLoans();
+    if(id){
+      const l=loans.find(x=>x.id===id);
+      if(l){l.name=name;l.amt=Math.round(amt*100)/100;l.dir=dir;l.date=date;l.note=note;}
+    }else{
+      if(loans.length>=100){this.showToast('最多 100 条借还');return}
+      loans.push({id:'loan_'+Date.now(),name:name,amt:Math.round(amt*100)/100,dir:dir,date:date,note:note,settled:false,ts:Date.now()});
+    }
+    this.saveLoans(loans);
+    this.renderLoansLabel();
+    this.closeModal();
+    this.showToast('已保存');
+    setTimeout(()=>this.showLoansModal(),250);
+  },
+  toggleLoan(id){
+    const loans=this.getLoans();
+    const l=loans.find(x=>x.id===id);
+    if(!l)return;
+    l.settled=!l.settled;
+    this.saveLoans(loans);
+    this.renderLoansLabel();
+    this.closeModal();
+    this.showToast(l.settled?'已标记结清':'已恢复为未结清');
+    setTimeout(()=>this.showLoansModal(),250);
+  },
+  delLoan(id){
+    const l=this.getLoans().find(x=>x.id===id);
+    if(!l)return;
+    this.showModal('<h3>删除这条借还？</h3><p style="font-size:13px;color:var(--t2);line-height:1.7">只删除借还记录，不影响账本。</p>'
+      +'<button class="btn-primary" style="margin-top:14px;background:var(--red)" onclick="App.doDelLoan(\''+id+'\')">删除</button>');
+  },
+  doDelLoan(id){
+    this.saveLoans(this.getLoans().filter(x=>x.id!==id));
+    this.renderLoansLabel();
+    this.closeModal();
+    this.showToast('已删除');
+    setTimeout(()=>this.showLoansModal(),250);
   },
 
   // ===== Share & Export =====
@@ -8043,6 +8166,26 @@ const App={
     orb.addEventListener('pointerup',onUp);
     orb.addEventListener('pointercancel',onUp);
     window.addEventListener('resize',()=>apply());      // 旋转/分屏后回到合法区域，保持所在边
+    // 滚动时球缩小让路：四个页面容器都是滚动源（scroll 不冒泡，需逐个挂监听）；
+    // 全 passive + rAF 合帧节流，只在「未滚动↔滚动中」状态切换时各写一次类，不参与每帧计算
+    let scrollT=0;
+    const scrollState=(on)=>{
+      if(on){
+        if(!orb.classList.contains('orb-scroll')&&!orb.classList.contains('dragging')&&!(st&&st.hidden))
+          orb.classList.add('orb-scroll');
+        clearTimeout(scrollT);
+        scrollT=setTimeout(()=>orb.classList.remove('orb-scroll'),500);
+      }else{
+        clearTimeout(scrollT);
+        orb.classList.remove('orb-scroll');
+      }
+    };
+    document.querySelectorAll('.page').forEach(pg=>{
+      pg.addEventListener('scroll',()=>scrollState(true),{passive:true});
+    });
+    // 触摸结束立刻恢复全尺寸：用户停止滚动想点球时不等待 500ms
+    window.addEventListener('touchend',()=>scrollState(false),{passive:true});
+    window.addEventListener('pointerup',()=>scrollState(false),{passive:true});
   },
   _saveOrb(st){
     const s=this.getSettings();s.orb=st;this.saveSettings(s);

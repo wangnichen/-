@@ -1,6 +1,6 @@
 # 复现性声明
 
-> 作品：碎银记 v4.0（构建 #50）
+> 作品：碎银记 v4.0（构建 #51）
 > 声明：本文档所列环境、依赖、命令与校验方法均在本机实际执行过，评审可按下列步骤从公开仓库复现出与发布包一致的网页版与 APK。
 
 ## 一、复现目标
@@ -78,7 +78,7 @@ python3 -m http.server 8080
 # 浏览器打开 http://localhost:8080
 ```
 
-预期：首屏加载记账页；四页可横滑；可新增一笔账；「我的」页显示版本 v4.0 · 构建 #50。
+预期：首屏加载记账页；四页可横滑；可新增一笔账；「我的」页显示版本 v4.0 · 构建 #51。
 
 ### 5.2 Android APK
 
@@ -95,7 +95,7 @@ export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 ```bash
 # 1. 版本号
 aapt2 dump badging suiyinji.apk | head -2
-# 期望：versionCode='50' versionName='4.0'
+# 期望：versionCode='51' versionName='4.0'
 
 # 2. 签名
 apksigner verify --print-certs suiyinji.apk

@@ -21,5 +21,8 @@ android/app/src/main/assets/offline-ai/llm/*.gguf
 .DS_Store
 node_modules/
 
+# GitHub 持久凭据（仅存在于开发机 /workspace 目录，严禁入库与打包）
+../.gh-creds
+
 # 本地 web 调试用软链接（指向 android assets，仅开发环境）
 /assets

@@ -129,6 +129,10 @@ body.dk .top-bar{background:var(--glass-bg);border-bottom-color:var(--glass-bord
 .top-bar .btn-icon:active{background:var(--glass-bg)}
 .top-bar .btn-icon.dk-mode{font-size:20px}
 .date-time{font-size:11px;color:var(--t2);font-weight:500;letter-spacing:.5px;opacity:.8}
+/* 北京时间：紧贴「拍照识别」右侧的小胶囊，常态展示、每秒跟随 NTP 校准时钟走 */
+.top-time{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:var(--glass-bg);border:1px solid var(--glass-border);font-size:11px;font-weight:600;color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap;flex-shrink:0;box-shadow:var(--glass-inset-top)}
+.top-time .tt-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px rgba(52,199,89,.14);flex-shrink:0}
+.top-time b{font-weight:700;color:var(--text);letter-spacing:.3px}
 
 /* ===== Pages：水平排列，每页独立垂直滚动，永不卸载 ===== */
 .pages{flex:1;min-height:0;display:flex;width:400%;overflow:hidden;
@@ -487,10 +491,11 @@ body.dk .cat-item{background:var(--card)}
 /* ===== Page 3: Stats ===== */
 /* 组件工具栏 */
 .widget-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
-.widget-view-toggle{display:flex;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:14px;padding:3px;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-inset-top),var(--glass-inset-bottom)}
-.wvt-btn{padding:7px 14px;border:none;border-radius:12px;font-size:13px;font-weight:600;background:transparent;color:var(--t2);cursor:pointer;transition:all .25s var(--spring-bounce)}
+/* 列表/组件 分段开关：胶囊化（外轨与滑块同半径），避免「外框方、内块圆」的错位感 */
+.widget-view-toggle{display:flex;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:999px;padding:3px;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-inset-top),var(--glass-inset-bottom)}
+.wvt-btn{padding:7px 16px;border:none;border-radius:999px;font-size:13px;font-weight:600;background:transparent;color:var(--t2);cursor:pointer;transition:all .25s var(--spring-bounce)}
 .wvt-btn.active{background:var(--g1);color:#fff;box-shadow:0 2px 8px rgba(98,89,214,.3)}
-.widget-manage-btn{padding:7px 12px;border:1px solid var(--glass-border);border-radius:14px;font-size:12px;background:var(--glass-bg);color:var(--t2);cursor:pointer;transition:all .2s;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-inset-top)}
+.widget-manage-btn{padding:7px 14px;border:1px solid var(--glass-border);border-radius:999px;font-size:12px;background:var(--glass-bg);color:var(--t2);cursor:pointer;transition:all .2s;backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);box-shadow:var(--glass-inset-top)}
 .widget-manage-btn:active{transform:scale(.95)}
 /* ===== 列表视图：全宽卡片堆叠，类似信息流 ===== */
 #statsWidgets{display:flex;flex-direction:column;gap:12px;transition:opacity .25s,transform .25s}
@@ -943,6 +948,10 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .coin-clock{padding:10px 12px;gap:9px}
   .coin-clock-face{width:44px;height:44px}
   .coin-clock-poem{display:none}   /* 320 宽下诗句会挤到时间读数，这一档先让位 */
+  /* 320 宽：隐藏「北京时间」全称与绿点，用伪元素缩成「北京」，四件套不挤爆 */
+  .top-time .tt-label,.top-time .tt-dot{display:none}
+  .top-time::before{content:'北京';font-size:11px;font-weight:600;color:var(--t2);letter-spacing:.2px}
+  .top-time{padding:4px 8px;gap:4px}
 }
 /* 构建 #42：横屏短视口（手机横放 / 分屏）。收紧上下留白，把高度还给内容 */
 @media (orientation:landscape) and (max-height:560px){
@@ -1002,7 +1011,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 .coin-clock-sub{font-size:10px;color:var(--t3);margin-top:1px}
 .coin-clock-coin{position:absolute;right:-2px;top:-2px;font-size:12px;animation:coinFloat 2s ease-in-out infinite}
 @keyframes coinFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.coin-clock-poem{position:absolute;right:12px;top:50%;transform:translateY(-50%);max-width:38%;text-align:right;font-size:11px;line-height:1.6;color:var(--p2);font-family:"STKaiti","KaiTi",serif;opacity:.85;pointer-events:none;letter-spacing:1px}
+.coin-clock-poem{position:absolute;right:14px;top:50%;transform:translateY(-50%);max-width:46%;text-align:right;font-size:13px;line-height:1.7;color:var(--p2);font-family:"STKaiti","KaiTi",serif;opacity:.95;pointer-events:none;letter-spacing:.3px;white-space:pre-line;text-wrap:balance}
 /* 碎银诗歌深色卡（网格视图恢复原深色背景） */
 
 /* ══════════════════════════════════════════════════════════════
@@ -1297,7 +1306,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
   .ai-entry,.search-box,.filter-tag,.bill-item,.goal-item,.tips-box,
   .note-chip,.time-badge,.ach-item,.ai-tile,.insight-card,.widget-box,
   .modal,.modal-overlay>div,.sheet,.toast,.quick-item,.menu-item,.btn-sm,
-  .widget-manage-btn,.widget-view-toggle,.wm-switch,.calendar-cell,.day-detail-cat{
+  .widget-manage-btn,.widget-view-toggle,.wvt-btn,.wm-switch,.calendar-cell,.day-detail-cat{
     corner-shape:squircle;
   }
 }
@@ -1326,6 +1335,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
     <div style="display:flex;align-items:center;gap:7px;min-width:0">
       <div class="title" id="pageTitle">碎银记</div>
       <button class="btn-icon" onclick="App.showScreenshotImport()" title="拍照／图片识别记账" style="width:auto;padding:0 11px;border-radius:999px;gap:5px;align-items:center"><span style="font-size:15px;line-height:1">📷</span><span style="font-size:12px;font-weight:600;line-height:1">拍照识别</span></button>
+      <span class="top-time" title="北京时间（已校时）"><span class="tt-dot"></span><span class="tt-label">北京时间</span><b id="topClock">--:--</b></span>
     </div>
     <div class="actions">
       <button class="btn-icon dk-mode" onclick="App.toggleDark()" title="深色模式">🌙</button>
@@ -1584,8 +1594,8 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       </div>
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
-        <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>没有广告与会员，数据只存在你的设备里。</div>
-        <div class="author-ver">碎银记 v3.5 · 构建 #41</div>
+        <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
+        <div class="author-ver">碎银记 v3.5 · 构建 #43</div>
       </div>
     </div>
   </div>
@@ -2043,8 +2053,8 @@ const App={
         '<div style="font-size:13px;line-height:1.9">'+
         '我是 <b style="color:var(--p)">三江学院</b> 计算机科学与技术专业的<br>'+
         '大一学生，用 Trae + DeepSeek 打磨出这个小工具。<br>'+
-        '没有广告，没有会员，不卖数据——<br>'+
-        '所有碎银只住在你的手机里 🏠<br>'+
+        '账目只保存在这台设备上——<br>'+
+        '所有碎银都住在你的手机里 🏠<br>'+
         '愿它陪你把日子过得明明白白 🌱'+
         '</div></div>'+
 
@@ -2052,7 +2062,7 @@ const App={
         '<div style="font-weight:700;color:var(--green);font-size:13px;margin-bottom:7px">🛡️ 隐私放一百个心</div>'+
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;font-size:12px;color:var(--t2)">'+
         '<div>✓ 数据只存本地</div><div>✓ 不上传服务器</div>'+
-        '<div>✓ 不收集信息</div><div>✓ 无广告追踪</div>'+
+        '<div>✓ 不收集信息</div><div>✓ 无需注册登录</div>'+
         '</div></div>'+
 
         '<div style="background:var(--glass-bg);border-radius:12px;padding:11px 13px;margin-bottom:12px">'+
@@ -2738,18 +2748,21 @@ const App={
     window.addEventListener('blur',()=>{if(dragging)finish(true);});
   },
   updateDateTime(){
-    // 性能门控：页面隐藏或不在记页（碎银时钟所在页）时直接返回。
-    // 时钟刷新在 switchPage() 里兜底（切页必调本函数），回来第一帧就是准的
-    if(document.hidden||this.curPage!=='record')return;
     // 使用 NTP 校准后的准确时间
     const now=new Date(Date.now()+(this._ntpOffset||0));
+    const hh=String(now.getHours()).padStart(2,'0');
+    const mm=String(now.getMinutes()).padStart(2,'0');
+    // 顶栏「北京时间」四页常驻：先于门控更新，每秒只写一次 textContent
+    if(!this._topClock)this._topClock=document.getElementById('topClock');
+    if(this._topClock)this._topClock.textContent=hh+':'+mm;
+    // 性能门控：页面隐藏或不在记页（碎银时钟所在页）时，剩下的钟面/诗句不必重绘。
+    // 时钟刷新在 switchPage() 里兜底（切页必调本函数），回来第一帧就是准的
+    if(document.hidden||this.curPage!=='record')return;
     const weekdays=['周日','周一','周二','周三','周四','周五','周六'];
     const y=now.getFullYear();
     const m=String(now.getMonth()+1).padStart(2,'0');
     const d=String(now.getDate()).padStart(2,'0');
     const w=weekdays[now.getDay()];
-    const hh=String(now.getHours()).padStart(2,'0');
-    const mm=String(now.getMinutes()).padStart(2,'0');
     const ss=String(now.getSeconds()).padStart(2,'0');
     // 碎银时钟：指针转动 + 日期 + 今日支出 + 诗句
     // 元素引用缓存：页面 DOM 永不卸载（renderRecordPage 只重建分类区），引用长期有效，
@@ -2784,7 +2797,7 @@ const App={
         cc.sub.textContent=this._ccSubVal>0?('今日已花 ¥'+this._ccSubVal.toFixed(1)):'今日尚未记账';
       }
       if(cc.poem){
-        const poems=['一寸光阴一寸金','劝君惜取少年时','碎银几两，可解万种慌张','人间烟火气，最抚凡人心','记账一时爽，一直记账一直爽','积少成多，聚沙成塔'];
+        const poems=['一寸光阴一寸金','劝君惜取少年时','碎银几两，可解万种慌张','人间烟火气，最抚凡人心','记账一时爽，\n一直记一直爽','积少成多，聚沙成塔'];
         const idx=Math.floor(now.getHours()/4);
         cc.poem.textContent=poems[idx%poems.length];
       }
@@ -6455,7 +6468,7 @@ const App={
     const monthTotal=records.filter(r=>r.date.startsWith(thisMonth)&&r.type==='expense').reduce((s,r)=>s+r.amt,0);
     const streak=this.checkStreak(records);
     const text='✨ 推荐一个超好用的记账APP「碎银记」\n\n'+
-      '三江学院大一计算机学生写的，免费无广告，数据全在本地，隐私超安全！\n\n'+
+      '三江学院大一计算机学生写的，数据全在本地，隐私超安全！\n\n'+
       '我已经坚持记账 '+streak+' 天，累计 '+totalRecords+' 笔 💪\n'+
       '本月支出 ¥'+monthTotal.toFixed(2)+'，每一笔都清清楚楚\n\n'+
       '功能超多：AI理财分析、消费日历、存钱目标、成就系统、截图导入...\n'+

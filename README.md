@@ -3,7 +3,7 @@
 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
 内置端侧离线 AI——拍小票自动记账、自然语言对话记账、AI 理财报告，推理全程不发出任何网络请求。
 
-> **作者**：计算机科学与技术专业在读。一个人写、一个人维护，没有广告与会员，数据只存在你的设备里。
+> **作者**：三江学院 · 计算机科学与技术 · 大一在读。一个人写、一个人维护，数据只存在你的设备里。
 
 ## 它解决什么问题
 
@@ -101,7 +101,7 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v3.5/SuiYinJ
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v3.5.apk
-aapt2 dump badging SuiYinJi_v3.5.apk | head -2      # 应显示 versionCode='42'
+aapt2 dump badging SuiYinJi_v3.5.apk | head -2      # 应显示 versionCode='43'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v3.5.apk assets/index.html | md5sum
@@ -197,7 +197,7 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 ## 合规声明
 
 - 所有数据仅存于设备本地（localStorage），应用不请求任何云端接口、不采集任何用户数据
-- 应用内无广告、无内购、无打赏 / 收款等任何商业内容
+- 应用内不含任何商业推广、付费引导或收款内容
 - 签名 keystore 与密码不进入仓库，由构建者自行提供
 
 ## 版本历史

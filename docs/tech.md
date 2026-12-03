@@ -1,6 +1,6 @@
 # 碎银记 技术文档
 
-**版本**：v4.0（构建 #48）　|　**作者**：三江学院 · 计算机科学与技术 · 大一在读
+**版本**：v4.0（构建 #49）　|　**作者**：三江学院 · 计算机科学与技术 · 大一在读
 **作品形态**：Android APK + 单文件网页版　|　**代码仓库**：github.com/wangnichen/sui-yin-ji
 
 ---
@@ -133,6 +133,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 - **LLM**：Qwen2.5-0.5B-Instruct（Q4_K_M，约 469MB），wllama（llama.cpp 的 WASM 移植）推理，用于自然语言记账、理财报告、会诊发言；
 - **调度**：模型按需加载，加载后常驻；AI 中枢提供「预热模型」入口，可提前把权重读入内存并显示进度；推理在 Worker 中执行，主线程只负责流式渲染 token，避免长任务卡住滚动；
 - **本地秒答**：8 类高频问题（花哪了 / 最大一笔 / 今天花了多少 / 预算剩余 / 记账习惯 / 收入结余 / 省钱建议 / 分类占比）直接由账本计算，0 秒返回且结果确定，不调用 0.5B 模型；
+- **文字导入**：金额识别采用三层匹配（货币单位 → 元/块 → 纯数字），纯数字分支排除日期、百分比与长数字中间截断；支付凭证按「收款方/商家」截停提取商户，并清洗品牌词与时间，避免把整行通知写进备注；
 - **报告行动项**：理财报告取最大分类算出「压 10% 可省 ¥X」，把洞察转成带金额的动作；
 - **降级**：模型不可用时，自然语言入口回退到规则解析，报告入口给出明确提示，核心记账功能不受影响。
 
@@ -155,7 +156,7 @@ SDF 折射只在 Dock、弹层、toast 等小面积浮层启用：卡片动辄 3
 
 ## 5. Prompt 与 AI 协同过程
 
-完整对话记录见 `参赛材料/06_AI协同对话记录.md`，以下为四条主线的摘要。
+完整对话记录见 `docs/06-ai-log.md`，以下为四条主线的摘要。
 
 | 迭代 | 原始问题 | Prompt 要点 | AI 输出 | 人工纠偏与验证 |
 | --- | --- | --- | --- | --- |
@@ -200,15 +201,15 @@ python3 -m http.server 8080
 
 # Android
 ./build_apk.sh
-# 产物 xiaozhangben.apk
+# 产物 suiyinji.apk
 ```
 
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging xiaozhangben.apk | head -2          # versionCode='48'
-apksigner verify --print-certs xiaozhangben.apk
-unzip -p xiaozhangben.apk assets/index.html | md5sum
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='49'
+apksigner verify --print-certs suiyinji.apk
+unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html                                       # 两行一致
 ```
 
@@ -249,7 +250,7 @@ android/                   原生壳、资源、assets
   app/src/main/assets/offline-ai/
                             AI 运行时、OCR 模型、LLM 权重
 docs/                      技术文档、性能说明、Prompt 历史
-参赛材料/                   提交材料与截图
+docs/                   提交材料与截图
 CHANGELOG.md               版本记录（现象 / 根因 / 修复 / 实测）
 README.md                  项目说明与复现指南
 ```

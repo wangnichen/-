@@ -4,7 +4,7 @@
 
 ### 方式 A：网页版（约 1 分钟，推荐评委快速体验）
 
-1. 解压发布包，进入 `网页版/`
+1. 解压发布包，进入 `web/`
 2. 双击 `index.html`，用 Chrome / Edge 打开
 3. 若浏览器对本地文件限制导致端侧模型无法加载，可在该目录执行 `python3 -m http.server 8080`，再访问 `http://localhost:8080/index.html`
 
@@ -12,11 +12,11 @@
 
 ### 方式 B：Android 安装包（完整体验）
 
-1. 将 `APK/碎银记_v4.0.apk` 传到 Android 手机（Android 8.0+）
+1. 将 `apk/suiyinji.apk` 传到 Android 手机（Android 8.0+）
 2. 允许「安装未知来源应用」后安装，首次启动约 2 秒
 3. 模型已内置在安装包中，安装后**无需联网**即可使用拍照识别与对话记账
 
-## 二、5 分钟演示流程（与 `05_演示视频解说词.md` 一一对应）
+## 二、5 分钟演示流程（与 `05-script.md` 一一对应）
 
 | 时间 | 演示内容 | 要点 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@
 | 2:50–3:00 | 数据安全 | 本地 7 天快照与回滚 |
 | 3:00–5:00 | **AI 协同过程重现** | 打开对话记录，展示 Prompt、AI 输出、人工纠偏、自动化验收与 Git 提交 |
 
-**必录镜头**：飞行模式 / 断网状态下完成一次拍照记账，证明端侧推理真实可用；AI 协同段至少 2 分钟，可用 `06_AI协同对话记录.md` 与仓库 Git 历史分屏录制。
+**必录镜头**：飞行模式 / 断网状态下完成一次拍照记账，证明端侧推理真实可用；AI 协同段至少 2 分钟，可用 `06-ai-log.md` 与仓库 Git 历史分屏录制。
 
 ## 三、构建复现（可选，供技术评审）
 
@@ -48,14 +48,14 @@ export KS_PASS=你的签名密码
 ./build_apk.sh          # aapt2 → javac → d8 → apksigner
 ```
 
-产物：`xiaozhangben.apk`，可用 `aapt2 dump badging` 查看 versionCode 48，并用 `unzip -p xiaozhangben.apk assets/index.html | md5sum` 与源文件比对。
+产物：`suiyinji.apk`，可用 `aapt2 dump badging` 查看 versionCode 49，并用 `unzip -p suiyinji.apk assets/index.html | md5sum` 与源文件比对。
 
 免构建校验发布包：
 
 ```bash
 curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0/SuiYinJi_v4.0.apk
 apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # versionCode='48'
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # versionCode='49'
 ```
 
 > 签名 keystore 不随仓库分发。评审若需重新构建，请自备 keystore 并替换脚本中的签名参数；不影响对现有 APK 的安装与体验。

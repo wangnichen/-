@@ -1,6 +1,6 @@
 # 复现性声明
 
-> 作品：碎银记 v4.0（构建 #48）
+> 作品：碎银记 v4.0（构建 #49）
 > 声明：本文档所列环境、依赖、命令与校验方法均在本机实际执行过，评审可按下列步骤从公开仓库复现出与发布包一致的网页版与 APK。
 
 ## 一、复现目标
@@ -78,14 +78,14 @@ python3 -m http.server 8080
 # 浏览器打开 http://localhost:8080
 ```
 
-预期：首屏加载记账页；四页可横滑；可新增一笔账；「我的」页显示版本 v4.0 · 构建 #48。
+预期：首屏加载记账页；四页可横滑；可新增一笔账；「我的」页显示版本 v4.0 · 构建 #49。
 
 ### 5.2 Android APK
 
 ```bash
 export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 ./build_apk.sh
-# 产物：xiaozhangben.apk
+# 产物：suiyinji.apk
 ```
 
 预期：脚本依次完成资源编译、Java 编译、DEX 转换、签名，最后输出 APK 路径与体积。
@@ -94,14 +94,14 @@ export ANDROID_HOME=... JAVA_HOME=... KS_PASS=...
 
 ```bash
 # 1. 版本号
-aapt2 dump badging xiaozhangben.apk | head -2
-# 期望：versionCode='48' versionName='4.0'
+aapt2 dump badging suiyinji.apk | head -2
+# 期望：versionCode='49' versionName='4.0'
 
 # 2. 签名
-apksigner verify --print-certs xiaozhangben.apk
+apksigner verify --print-certs suiyinji.apk
 
 # 3. 包内页面 = 仓库页面
-unzip -p xiaozhangben.apk assets/index.html | md5sum
+unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html
 # 两行必须一致
 ```

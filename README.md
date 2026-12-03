@@ -20,20 +20,20 @@
 - 用户真正的问题是「我这个月到底一共花了多少」——答案分散在 3~5 个互不通信的 App 里，**没有任何一家有动机和权限去汇总竞争对手的数据**。
 - 所以能回答这个问题的，只有用户自己，或一个**中立、本地、不依赖平台授权的第三方工具**——这正是碎银记。
 
-碎银记的做法是走平台官方出口（账单导出），在本机解析、汇总、决策，数据不出手机。产品上体现为**跨平台账本**与**年度账单**：一屏看到微信、支付宝、手动三类支出的合计与占比——这是任何单一支付 App 都给不出的数字。完整说明见 [跨平台记账的价值](docs/跨平台记账的价值说明.md)。
+碎银记的做法是走平台官方出口（账单导出），在本机解析、汇总、决策，数据不出手机。产品上体现为**跨平台账本**与**年度账单**：一屏看到微信、支付宝、手动三类支出的合计与占比——这是任何单一支付 App 都给不出的数字。完整说明见 [跨平台记账的价值](docs/cross-platform.md)。
 
 ## 功能一览
 
 - **记账核心**：支出 / 收入、分类（可不选＝真未分类）、备注、日期补记、预算、储蓄目标
 - **端侧离线 AI**：PP-OCRv6 tiny 小票识别 + Qwen2.5-0.5B-Instruct（Q4_K_M，469MB）对话记账与理财报告，wllama（llama.cpp WASM）推理
 - **AI 三师会诊（多 Agent 财务看板）**：记账师 / 分析师 / 毒舌教练三位端侧顾问依次会诊同一账本，泳道看板呈现流水线状态与逐 token 流式输出，主持人自动合并为 3 条行动清单
-- **AI 悬浮球 + AI 中枢（v4.0 · 构建 #48）**：像系统悬浮球一样**按住拖动、松手贴边半隐藏（露 56%，图标半露可辨）**，位置与所在边记住，横竖屏自动回夹；球体走全站同一套 **SDF 液态玻璃折射**（圆形位移图 + 三通道色散 + 菲涅尔高光，高光跟手、拖拽轻微形变），低配/门控失败自动退回普通玻璃；点开是一屏 AI 能力面板——理财报告、三师会诊、对话追问、拍照识别、文字导入、账单 CSV 六个入口，带**模型状态与一键预热**、上次使用记忆
-- **AI 对话与报告增强（构建 #48）**：8 类问题本地秒答（花哪了 / 最大一笔 / 今天花了多少 / 预算剩余 / 记账习惯 / 收入结余 / 省钱建议 / 分类占比），6 个快捷问题；理财报告新增「本月最该做的一件事」，直接算出最大分类压 10% 能省多少钱；三师会诊的兜底结论改为按账本数据生成
+- **AI 悬浮球 + AI 中枢（v4.0 · 构建 #49）**：像系统悬浮球一样**按住拖动、松手贴边半隐藏（露 56%，图标半露可辨）**，位置与所在边记住，横竖屏自动回夹；球体走全站同一套 **SDF 液态玻璃折射**（圆形位移图 + 三通道色散 + 菲涅尔高光，高光跟手、拖拽轻微形变），低配/门控失败自动退回普通玻璃；点开是一屏 AI 能力面板——理财报告、三师会诊、对话追问、拍照识别、文字导入、账单 CSV 六个入口，带**模型状态与一键预热**、上次使用记忆
+- **AI 对话与报告增强（构建 #49）**：8 类问题本地秒答（花哪了 / 最大一笔 / 今天花了多少 / 预算剩余 / 记账习惯 / 收入结余 / 省钱建议 / 分类占比），6 个快捷问题；理财报告新增「本月最该做的一件事」，直接算出最大分类压 10% 能省多少钱；三师会诊的兜底结论改为按账本数据生成
 - **统计可视化**：饼图、趋势、分类排行、时光轴、星图、万花筒、月度 AI 报告、记账人格测试
 - **预算管家**：月末日均外推预测、今日安全可花额度、三色超支预警，与 AI 报告上下文联动
 - **快捷记账条（构建 #40）**：把「吹头发 ¥30」「午饭 ¥15」这类固定开销做成「记一笔」上方的宽卡双列，一眼可见、点一下就记一笔（带按压缩放 + 高亮反馈）；右上角「管理」可逐条增删，不再藏在折叠面板里
 - **本地自动快照（构建 #38）**：每天自动留一份含账本/预算/资料的完整快照，滚动保留 7 天；恢复前再存一份「恢复前快照」，误删或换机都能一键回滚，数据全程不出设备
-- **液态玻璃 UI（构建 #43 v6）**：SDF 位移场实时重采样背景 → 透镜扭曲 + 三通道色散彩边 + 菲涅尔边缘高光 + 按压弹簧形变，覆盖 Dock/弹层/toast；v5 再加背景纵深（固定渐变 + 天光 + 收敛层）、`lg-lite` 低配档（模糊 14→9px、砍两层常驻玻璃）、极光动画前后台暂停；v6 把全站圆角提升到「卡片 26px / 弹层 30px / Dock 32px」的大 R 角体系，并在 ≥700×640 的桌面/大平板上呈现 44px 圆角的悬浮屏。启动 2.5s 后 32 帧帧耗时门控，低端机自动降级为普通毛玻璃。原理与调参见 [液态玻璃实现说明](docs/液态玻璃实现说明.md)、[设备适配与性能说明](docs/设备适配与性能说明.md)
+- **液态玻璃 UI（构建 #43 v6）**：SDF 位移场实时重采样背景 → 透镜扭曲 + 三通道色散彩边 + 菲涅尔边缘高光 + 按压弹簧形变，覆盖 Dock/弹层/toast；v5 再加背景纵深（固定渐变 + 天光 + 收敛层）、`lg-lite` 低配档（模糊 14→9px、砍两层常驻玻璃）、极光动画前后台暂停；v6 把全站圆角提升到「卡片 26px / 弹层 30px / Dock 32px」的大 R 角体系，并在 ≥700×640 的桌面/大平板上呈现 44px 圆角的悬浮屏。启动 2.5s 后 32 帧帧耗时门控，低端机自动降级为普通毛玻璃。原理与调参见 [液态玻璃实现说明](docs/glass.md)、[设备适配与性能说明](docs/performance.md)
 - **iOS 式视觉（构建 #32）**：靛紫主色 `#6259D6` + `#F2F2F7` 分组背景 + 实心白卡 + 淡紫描边；深色用冷黑底 `#0C0C12` / 紫调卡片 `#1A1A21` / 提亮主色 `#8B82F0`
 - **手感细节**：果冻 Dock 滑块、支出/收入滑块 1:1 跟手拖动、横滑方向锁定（弧度手势容错）、过中线触觉反馈
 - **其他**：深浅色自动秒切、本地时间碎银时钟（零外部请求）、CSV 导入导出、头像裁剪
@@ -48,18 +48,15 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0) `SuiYinJi_v4.0.apk` | versionCode 48，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0) `SuiYinJi_v4.0.apk` | versionCode 49，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
-| 开发过程记录 | [`docs/PROMPT_HISTORY.md`](docs/PROMPT_HISTORY.md) | 5 条完整链：需求快照 → 方案 → 纠偏 → 落地 → 实测 |
-| 版本记录 | [`CHANGELOG.md`](CHANGELOG.md) | 每轮改动的现象、根因、修复与实测结论 |
-| 技术文档 | [`docs/碎银记_技术文档_v4.0.pdf`](docs/碎银记_技术文档_v4.0.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
-| 复现性声明 | [`参赛材料/07_复现性声明.md`](参赛材料/07_复现性声明.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
-| AI 协同对话记录 | [`参赛材料/06_AI协同对话记录.md`](参赛材料/06_AI协同对话记录.md) | 七个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
-| 技术大纲 | [`docs/TECH_DOC_OUTLINE.md`](docs/TECH_DOC_OUTLINE.md) | 技术文档的章节结构与要点提纲 |
-| 设备适配与性能 | [`docs/设备适配与性能说明.md`](docs/设备适配与性能说明.md) | 适配断点、性能预算、降级策略与实测数据 |
-| 作品介绍文档 | [`docs/碎银记_作品介绍文档.docx`](docs/碎银记_作品介绍文档.docx) | 项目定位、亮点、技术要点与界面截图 |
-| 演示脚本 | [`docs/VIDEO_STORYBOARD.md`](docs/VIDEO_STORYBOARD.md)、[`参赛材料/05_演示视频解说词.md`](参赛材料/05_演示视频解说词.md) | 分镜与解说词，5 分钟（3 分钟功能 + 2 分钟 AI 协同） |
-| 参赛材料 | [`参赛材料/`](参赛材料/) | 作品信息表、作品说明书、运行与演示说明、原创性与合规声明、演示解说词、实机截图 |
+| 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
+| 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
+| 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
+| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 八个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
+| 性能与适配 | [`docs/performance.md`](docs/performance.md) | 适配断点、性能预算、降级策略与实测数据 |
+| 演示脚本 | [`docs/05-script.md`](docs/05-script.md) | 5 分钟解说词（3 分钟功能 + 2 分钟 AI 协同），字幕见 [`demo/subtitle.srt`](demo/subtitle.srt) |
+| 截图 | [`screenshots/`](screenshots/) | 八张 390×844 界面截图（浅色 / 深色 / AI 中枢） |
 
 ## 10 分钟复现指南
 
@@ -92,7 +89,7 @@ export KS_PASS=你的keystore密码
 ./build_apk.sh
 
 # 4. 安装
-adb install xiaozhangben.apk
+adb install suiyinji.apk
 ```
 
 ### 方式三：直接用发布包（无需构建）
@@ -105,14 +102,14 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0/SuiYinJ
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='48'
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='49'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v4.0.apk assets/index.html | md5sum
 md5sum index.html                                  # 两行应完全一致
 ```
 
-网页版同理：直接打开 Release 里的 `SuiYinJi_v4.0_web.html`，或解压 `SuiYinJi_v4.0_release.zip` 按目录取用（`APK/`、`网页版/`、`参赛材料/`、`说明文档/`、`源码/`）。
+网页版同理：直接打开 Release 里的 `SuiYinJi_v4.0_web.html`，或解压 `SuiYinJi_v4.0_release.zip` 按目录取用（`apk/`、`web/`、`docs/`、`screenshots/`、`demo/`、`source/`）。
 
 > **从 v3.6 升级注意**：v4.0 使用全新构建签名（旧 keystore 已不可用），与 v3.6 的签名不同。Android 不允许签名变化的覆盖安装，请先卸载旧版再安装 v4.0。账本数据存在应用私有目录，卸载会一并删除，请在卸载前于「我的 → 数据备份与恢复」导出备份或复制账本 JSON，装好新版后再导入。
 
@@ -133,7 +130,7 @@ openssl pkcs12 -in android/release.keystore -passin pass:$KS_PASS -nocerts -node
   | openssl pkcs8 -topk8 -nocrypt -outform DER -out /tmp/key.der
 $ANDROID_HOME/build-tools/34.0.0/apksigner sign \
   --key /tmp/key.der --cert /tmp/cert.der \
-  --out xiaozhangben.apk android/build/apk/base.apk
+  --out suiyinji.apk android/build/apk/base.apk
 ```
 
 ### 依赖清单
@@ -224,4 +221,4 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 | [v2.0 ~ v2.0.4](CHANGELOG.md#v2-0) | — | 沉浸式页面、紫色液态玻璃、SDF 边缘折射、碎银时钟 |
 | [v1.0 ~ v1.5](CHANGELOG.md#v1-0) | — | 基础记账 → 碎银创想 |
 
-每一轮迭代的**现象、根因、修复方案与实测结论**都记录在 [CHANGELOG.md](CHANGELOG.md)，完整需求与纠偏过程见 [docs/PROMPT_HISTORY.md](docs/PROMPT_HISTORY.md)。
+每一轮迭代的**现象、根因、修复方案与实测结论**都记录在 [CHANGELOG.md](CHANGELOG.md)，完整需求与纠偏过程见 [docs/06-ai-log.md](docs/06-ai-log.md)。

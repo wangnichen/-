@@ -737,9 +737,13 @@ body.dk #statsWidgets.grid-view .widget-box{
   box-shadow:0 16px 34px rgba(80,70,180,.42),0 3px 8px rgba(20,16,50,.24),
     inset 0 1px 0 rgba(255,255,255,.78),inset 0 -10px 18px rgba(38,26,110,.30)}
 .ai-orb.dragging::before{animation-play-state:paused}
-/* 贴边半隐藏：降透明度，露出的一小半仍可点击 */
-.ai-orb.hidden-orb{opacity:.66}
-.ai-orb.hidden-orb::before{opacity:.4}
+/* 贴边半隐藏：露 56%，降透明度但仍可点；玻璃档加一圈边缘光，像系统悬浮球的"把手" */
+.ai-orb.hidden-orb{opacity:.8}
+.ai-orb.hidden-orb::before{opacity:.55}
+body.lg-sdf .ai-orb.hidden-orb{opacity:.9;
+  box-shadow:0 8px 22px rgba(80,70,180,.28),0 2px 6px rgba(20,16,50,.16),
+    0 0 18px rgba(139,123,232,.30),
+    inset 0 1px 0 rgba(255,255,255,.9),inset 0 -9px 16px rgba(38,26,110,.18)}
 body.dk .ai-orb{border-color:rgba(180,172,250,.30)}
 body.lg-lite .ai-orb::before{animation:none;opacity:.5}
 body.doc-hidden .ai-orb::before{animation-play-state:paused}
@@ -812,6 +816,14 @@ body.lg-sdf .ai-orb.dragging{border-radius:50% 47% 50% 53% / 53% 50% 47% 50%}
 .ai-hub-card .tag.last-tag{top:auto;bottom:10px;color:#fff;background:linear-gradient(135deg,rgba(98,89,214,.92),rgba(139,123,232,.92));border:none}
 body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160,152,240,.26)}
 .ai-hub-note{font-size:11px;line-height:1.6;text-align:center;color:var(--t3);margin-top:14px}
+/* 模型状态 / 预热：明确告诉用户端侧模型是否就绪，可提前把 469MB 读进内存 */
+.ai-warm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 0 12px;padding:9px 12px;border-radius:14px;
+  background:var(--glass-bg);border:1px solid var(--glass-border);font-size:11.5px;line-height:1.5;color:var(--t2)}
+.ai-warm-row .ok{color:var(--green);font-weight:600}
+.ai-warm-row button{flex-shrink:0;height:28px;padding:0 12px;border-radius:999px;background:var(--p);color:#fff;
+  font-size:11.5px;font-weight:600;font-family:inherit;border:none;transition:opacity .2s,transform .16s var(--spring-bounce)}
+.ai-warm-row button:active{transform:scale(.94)}
+.ai-warm-row button:disabled{opacity:.6}
 @media(max-width:340px){.ai-hub-grid{gap:7px}.ai-hub-card{padding:10px}.ai-hub-card .cd{font-size:10.5px}.ai-hub-hero .s{font-size:10px;white-space:nowrap}}
 
 .achievements{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
@@ -1713,7 +1725,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v4.0 · 构建 #47</div>
+        <div class="author-ver">碎银记 v4.0 · 构建 #48</div>
       </div>
     </div>
   </div>
@@ -5436,6 +5448,41 @@ const App={
     const s=this.getSettings();
     const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
     const dayNow=Math.max(1,now.getDate());
+    // ⓪ 今天 / 昨天花了多少：必须排在「花了多少」之前，否则会被月支出抢答
+    if(/(今天|今日|昨天|昨日).{0,6}(花|支出|消费)/.test(t)){
+      const isYest=/(昨天|昨日)/.test(t);
+      const d=isYest?new Date(now.getFullYear(),now.getMonth(),now.getDate()-1):now;
+      const ds=dstr(d);
+      const dayRecs=this.getRecords().filter(r=>r.date===ds&&r.type!=='income');
+      const sum=dayRecs.reduce((a,r)=>a+r.amt,0);
+      const label=isYest?'昨天':'今天';
+      if(!dayRecs.length)return label+'（'+ds.slice(5)+'）还没有支出记录。';
+      let a=label+'（'+ds.slice(5)+'）花了 ¥'+sum.toFixed(2)+'，共 '+dayRecs.length+' 笔';
+      const big=dayRecs.slice().sort((x,y)=>y.amt-x.amt)[0];
+      if(big)a+='，最大一笔 ¥'+big.amt.toFixed(0)+(big.note?'（'+big.note+'）':'');
+      return a+'。';
+    }
+    // ⓪ 单笔最大：和「最大分类」区分开
+    if(/(最大|最贵|最狠|单笔|哪一笔|哪笔).{0,6}(一笔|单笔|支出|消费)|最大一笔/.test(t)){
+      let maxR=null;
+      recs.forEach(r=>{if(r.type!=='income'&&(!maxR||r.amt>maxR.amt))maxR=r;});
+      if(!maxR)return '这个月还没有支出记录。';
+      const mc=maxR.cat?this.getCatData(maxR.cat):null;
+      return '本月最大的一笔是 '+maxR.date.slice(5)+' 的「'+(maxR.note||(mc&&mc.n)||'未备注')+'」¥'+maxR.amt.toFixed(2)
+        +(mc?'（'+mc.n+'）':'')+'，占本月支出的 '+(exp>0?Math.round(maxR.amt/exp*100):0)+'%。';
+    }
+    // ⓪ 记账习惯：多少笔 / 连续几天
+    if(/(记了|记账).{0,4}(多少|几).{0,2}(笔|天)|连续/.test(t)){
+      const all=this.getRecords();
+      const streak=this.checkStreak(all);
+      return '账本里一共 '+all.length+' 笔，本月 '+n+' 笔'+(streak>0?'，已连续记账 '+streak+' 天':'')
+        +'。'+(n<5?'本月记得还不多，把漏掉的补上，分析才准。':'记录密度不错，继续保持。');
+    }
+    // ⓪ 收入 / 结余
+    if(/(收入|赚了|进账|结余)/.test(t)){
+      return '本月收入 ¥'+inc.toFixed(2)+'，支出 ¥'+exp.toFixed(2)+'，结余 ¥'+(inc-exp).toFixed(2)
+        +(inc>0?'，结余率 '+(exp>0?Math.round((inc-exp)/inc*100):100)+'%。':'。还没记录收入，记上后收支才完整。');
+    }
     // ① 钱花哪了 / 支出多少
     if(/(花哪|花在|花到|消费|支出|花了多少|账单)/.test(t)){
       let a='本月花了 ¥'+exp.toFixed(2)+'，共 '+n+' 笔';
@@ -5792,7 +5839,15 @@ const App={
       }):[];
       lines=lines.slice(0,3);
       // 防小模型照抄格式示例：冒号后正文过短或命中模板词的行判为无效，按分工回填兜底
-      const fallbacks=['核对：确认老周指出的异常记录','控支：给占比最大的分类设消费上限','今日：把今天这笔的凭据补全'];
+      // 兜底也带账本数字：从摘要里取最大分类与金额，避免会诊结论退化成通用话术
+      const cm=/分类：([^¥]+)¥(\d+)/.exec(ctx);
+      const topName=cm?cm[1].replace(/^[a-z]+/i,''):'最大分类';
+      const topAmt=cm?Number(cm[2])||0:0;
+      const fallbacks=[
+        '核对：确认「'+topName+'」里的大额与重复扣款',
+        topAmt>0?('控支：给「'+topName+'」设每周上限 ¥'+Math.max(1,Math.round(topAmt/4*0.9))):'控支：给占比最大的分类设消费上限',
+        '今日：把最近一笔补上备注，并压掉一杯饮料'
+      ];
       lines=lines.filter(function(s){
         const p=s.indexOf('：');
         const body=p>=0?s.slice(p+1).trim():s;
@@ -7458,6 +7513,18 @@ const App={
     html+='<div><div style="font-size:13px;font-weight:600">恩格尔系数</div><div style="font-size:11px;color:var(--t3);margin-top:2px">餐饮支出占比</div></div>';
     html+='<div style="text-align:right"><div style="font-size:20px;font-weight:700" class="tabnum">'+engel+'%</div><div style="font-size:11px;color:var(--t2)">'+engelLevel+'</div></div></div>';
 
+    // 最该做的一件事：从最大分类直接算出可执行金额，避免"建议"停留在口号
+    if(sortedCats.length>0&&expTotal>0){
+      const topK=sortedCats[0][0],topAmt=sortedCats[0][1],tc=this.getCatData(topK);
+      const save=Math.round(topAmt*0.1);
+      html+='<div style="display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:16px;'+
+        'background:linear-gradient(135deg,rgba(98,89,214,.10),rgba(139,123,232,.06));border:1px solid rgba(98,89,214,.18)">'+
+        '<span style="font-size:20px">✂️</span><div style="flex:1;min-width:0">'+
+        '<div style="font-size:12.5px;font-weight:700">本月最该做的一件事</div>'+
+        '<div style="font-size:11.5px;color:var(--t2);line-height:1.55;margin-top:1px">把「'+tc.n+'」压 10%，本月能省约 <b style="color:var(--p)">¥'+save+'</b>（当前 ¥'+topAmt.toFixed(0)+'）</div>'+
+        '</div></div>';
+    }
+
     // 消费排行（Top 3）
     if(sortedCats.length>0){
       html+='<div style="font-weight:600;font-size:13px;margin:8px 0 6px">本月消费排行</div>';
@@ -7561,6 +7628,8 @@ const App={
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我这个月花最多的是什么？\')">🏆 花最多的是</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'给我一些省钱建议吧\')">💡 怎么省钱</button>'
       +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我的预算还剩多少？\')">🎯 预算还剩</button>'
+      +'<button type="button" class="ai-chip" onclick="App._aiChip(\'本月最大的一笔是什么？\')">🧾 最大一笔</button>'
+      +'<button type="button" class="ai-chip" onclick="App._aiChip(\'我今天花了多少？\')">☕ 今天花了多少</button>'
       +'</div>';
     html+='<div class="ai-inputrow">'
       +'<input id="aiChatInput" type="text" aria-label="向 AI 顾问提问" placeholder="问问 AI：这个月钱花哪儿了？" onkeydown="if(event.key===\'Enter\')App._aiChatSend()">'
@@ -7608,6 +7677,7 @@ const App={
   showAIHub(){
     const n=this.getRecords().length;
     const last=this.getSettings().aiLast||'';
+    const ready=!!this._aiLlm;
     // 线性图标统一用 SVG：不依赖系统 emoji 字体，各机型渲染一致，也更像"AI 工具面板"
     const I={
       consult:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3.4L9 5.5l3.5 13L15 12h6"/></svg>',
@@ -7623,7 +7693,12 @@ const App={
     const html='<h3>AI 中枢</h3>'
       +'<div class="ai-hub-hero"><span class="ico">'+this.gem(26)+'</span>'
       +'<div><div class="t">碎银 AI</div><div class="s">离线推理 · 数据不出手机</div></div>'
-      +'<span class="ai-hub-live">● 本机运行</span></div>'
+      +'<span class="ai-hub-live">● '+(ready?'模型已就绪':'本机运行')+'</span></div>'
+      +'<div class="ai-warm-row">'
+      +(ready
+        ?'<span class="ok">✓ 端侧模型已就绪，提问无需等待</span>'
+        :'<span>模型按需加载，首次约 5–10 秒</span><button id="aiWarmBtn" type="button" onclick="App._aiPreload()">预热模型</button>')
+      +'</div>'
       +'<div class="ai-hub-grid">'
       +card('report',this.gem(20,'p'),'理财报告','本月评分 · 洞察 · 建议',true)
       +card('consult',I.consult,'三师会诊','三位顾问流水线诊断',true)
@@ -7653,6 +7728,26 @@ const App={
     const fn={screenshot:'showScreenshotImport',text:'showTextImport',bill:'showBillImport'}[k];
     if(fn){this.closeModal();setTimeout(()=>this[fn](),250);}
   },
+  // 预热端侧模型：主动把 469MB 权重读进内存，之后的对话/会诊首答不用再等加载
+  async _aiPreload(){
+    if(this._aiLlm){this.showToast('端侧模型已就绪');return}
+    if(this._aiWarming)return;
+    this._aiWarming=true;
+    const btn=document.getElementById('aiWarmBtn');
+    const setBtn=t=>{if(btn)btn.textContent=t};
+    if(btn)btn.disabled=true;
+    setBtn('加载中 0%');
+    try{
+      await this._aiEnsureLlm(p=>setBtn('加载中 '+Math.max(0,Math.min(100,Math.round(p||0)))+'%'));
+      setBtn('已就绪');
+      const row=btn&&btn.parentNode;
+      if(row)row.innerHTML='<span class="ok">✓ 端侧模型已就绪，提问无需等待</span>';
+      this.showToast('端侧模型已就绪，可以离线提问了');
+    }catch(e){
+      if(btn){btn.disabled=false;setBtn('重试预热')}
+      this.showToast('模型加载失败：'+String((e&&e.message)||e).slice(0,28));
+    }finally{this._aiWarming=false}
+  },
 
   // ===== AI 悬浮球拖拽（构建 #46）=====
   // 按住拖动、松手贴边吸附并半隐藏（露 38%）；点隐藏的半边→先弹出完整球体再打开中枢；
@@ -7668,7 +7763,8 @@ const App={
     const getCb=()=>{const r=cbEl.getBoundingClientRect();return{w:r.width,h:r.height}};
     const clampY=y=>{const c=getCb();return Math.max(8,Math.min(y,c.h-getSize()-12))};
     const visX=side=>side==='l'?8:getCb().w-getSize()-8;
-    const hidX=side=>side==='l'?Math.round(-getSize()*.62):Math.round(getCb().w-getSize()*.38);
+    // 贴边后露 56%（原 38%）：半隐藏时也能看清图标，点按面积更大
+    const hidX=side=>side==='l'?Math.round(-getSize()*.44):Math.round(getCb().w-getSize()*.56);
     const place=(x,y)=>{orb.style.left=Math.round(x)+'px';orb.style.top=Math.round(y)+'px'};
     const apply=()=>{
       if(!st)return;
@@ -7752,6 +7848,7 @@ const App={
       st={side,y:clampY(r.top-cr.top),hidden:true};    // 贴边即吸附半隐藏
       this._saveOrb(st);
       apply();
+      this.haptic('light');                            // 吸附到位给一次轻触反馈
     };
     orb.addEventListener('pointerdown',onDown);
     orb.addEventListener('pointermove',onMove);

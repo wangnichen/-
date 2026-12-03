@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="碎银记：零账号、零云端、零框架依赖的本地记账应用，内置端侧离线 AI，账目数据永不离开设备。">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#0C0C12" media="(prefers-color-scheme:dark)">
 <title>碎银记</title>
 <script>
 /* 存量数据迁移：旧版 WebView 以 file:// 源存储 localStorage，端侧离线 AI（Web Worker）需要 http 源承载。
@@ -54,7 +58,7 @@
    背景保留 iOS 分组灰，紫只出现在需要被看见的地方 */
 :root{
   --p:#6259D6;--p2:#8B7BE8;
-  --bg:#F2F2F7;--card:#FFFFFF;--card2:#F7F7FA;
+  --bg:#F2F2F7;--bg-top:#F8F7FD;--bg-bottom:#ECECF4;--card:#FFFFFF;--card2:#F7F7FA;
   --text:#1D1D1F;--t2:#86868B;--t3:#AEAEB2;
   --red:#FF3B30;--green:#34C759;--blue:#007AFF;--orange:#FF9500;
   --border:#E6E4F2;--r:18px;--g1:linear-gradient(135deg,#6259D6,#8B7BE8);
@@ -79,7 +83,7 @@
   --lg-blur-sm:blur(9px) saturate(145%);  /* 低配设备用的更轻模糊 */
 }
 /* 深色：冷黑底 + 紫调卡片，主色提亮到 #8B82F0——深色下紫要能"发光"，但不能糊成一片雾 */
-body.dk{--bg:#0C0C12;--card:#1A1A21;--card2:#26262F;--text:#F2F2F7;--t2:#A6A6B0;--t3:#7E7E8A;--border:#34303F;--shadow:0 1px 2px rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.4);
+body.dk{--bg:#0C0C12;--bg-top:#0E0E17;--bg-bottom:#08080D;--card:#1A1A21;--card2:#26262F;--text:#F2F2F7;--t2:#A6A6B0;--t3:#7E7E8A;--border:#34303F;--shadow:0 1px 2px rgba(0,0,0,.55),0 8px 26px rgba(0,0,0,.4);
   --p:#8B82F0;--p2:#A99BF5;--g1:linear-gradient(135deg,#7B72E8,#A99BF5);
   --glass-bg:rgba(139,132,230,.075);
   --glass-bg-strong:rgba(139,132,230,.11);
@@ -97,8 +101,8 @@ body.dk{--bg:#0C0C12;--card:#1A1A21;--card2:#26262F;--text:#F2F2F7;--t2:#A6A6B0;
 /* ===== Reset & Base ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 .tabnum{font-variant-numeric:tabular-nums}
-html{font-size:16px;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden;min-height:100vh;transition:background-color .25s ease,color .25s ease;-webkit-font-smoothing:antialiased}
+html{font-size:16px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;overflow-x:hidden;overscroll-behavior:none;min-height:100vh;transition:background-color .25s ease,color .25s ease;-webkit-font-smoothing:antialiased}
 input,button,select,textarea{font-family:inherit;font-size:inherit;outline:none;border:none;background:none}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none}
@@ -256,23 +260,34 @@ body.dk .nav-indicator::before{box-shadow:inset 0 0 12px rgba(255,255,255,.25)}
 /* ===== 液态玻璃增强层：极光背景 / 顶栏折射光线 / 按钮流光 / 选中脉冲 ===== */
 /* 背景极光：三团缓慢漂移的柔光，玻璃卡片透出它们才真正有“液态”流动感
    纯 radial-gradient + transform（零 filter 模糊），只走合成层，滚动不吃帧 */
-.bg-aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+/* 构建 #42 v5：极光底下再垫一层纵向渐变（顶部偏亮偏紫 → 底部收回分组灰），
+   配合顶部天光/底部收敛两层径向压光，背景才有"雾面纵深"而不是整块平涂 */
+.bg-aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg) 48%,var(--bg-bottom) 100%)}
+.bg-aurora::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(120% 55% at 50% -8%,rgba(255,255,255,.55),rgba(255,255,255,0) 62%),
+             radial-gradient(110% 60% at 50% 112%,rgba(46,40,90,.05),rgba(46,40,90,0) 66%)}
+body.dk .bg-aurora::after{
+  background:radial-gradient(120% 55% at 50% -8%,rgba(139,130,230,.13),rgba(139,130,230,0) 62%),
+             radial-gradient(110% 60% at 50% 112%,rgba(0,0,0,.50),rgba(0,0,0,0) 68%)}
 .bg-aurora i{position:absolute;display:block;border-radius:50%;transform:translateZ(0);will-change:transform}
 .bg-aurora i:nth-child(1){width:80vmax;height:80vmax;left:-28vmax;top:-32vmax;
-  background:radial-gradient(closest-side,rgba(139,128,230,.40),rgba(139,128,230,.19) 42%,rgba(139,128,230,0) 73%);
+  background:radial-gradient(closest-side,rgba(132,122,226,.30),rgba(132,122,226,.13) 42%,rgba(132,122,226,0) 73%);
   animation:auroraA 34s ease-in-out infinite alternate}
 .bg-aurora i:nth-child(2){width:66vmax;height:66vmax;right:-26vmax;top:20vh;
-  background:radial-gradient(closest-side,rgba(140,160,230,.20),rgba(140,160,230,.09) 45%,rgba(140,160,230,0) 75%);
+  background:radial-gradient(closest-side,rgba(120,158,232,.26),rgba(120,158,232,.10) 45%,rgba(120,158,232,0) 75%);
   animation:auroraB 42s ease-in-out infinite alternate}
 .bg-aurora i:nth-child(3){width:60vmax;height:60vmax;left:-12vmax;bottom:-34vmax;
-  background:radial-gradient(closest-side,rgba(200,160,210,.09),rgba(200,160,210,.04) 46%,rgba(200,160,210,0) 75%);
+  background:radial-gradient(closest-side,rgba(196,164,222,.14),rgba(196,164,222,.05) 46%,rgba(196,164,222,0) 75%);
   animation:auroraC 38s ease-in-out infinite alternate}
 @keyframes auroraA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(15vw,11vh,0) scale(1.15)}}
 @keyframes auroraB{from{transform:translate3d(0,0,0) scale(1.07)}to{transform:translate3d(-13vw,-9vh,0) scale(.92)}}
 /* 粉斑上飘幅度收窄：跑满一圈也不会飘到 Dock 下沿，否则会透过半透明 Dock
    被 saturate 拉成一条粉色长带（用户反馈的"渐变长方框"就是它） */
 @keyframes auroraC{from{transform:translate3d(0,0,0) scale(.94)}to{transform:translate3d(17vw,-6vh,0) scale(1.06)}}
-body.dk .bg-aurora i{opacity:.50}
+body.dk .bg-aurora i{opacity:.46}
+/* 低配机 / 页面在后台：停掉极光漂移。静止渐变依旧完整，省下的都是合成帧 */
+body.lg-lite .bg-aurora i,body.perf-low .bg-aurora i,body.doc-hidden .bg-aurora i{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.bg-aurora i{animation:none}}
 
 /* 顶栏：下沿一道折射高光线（左亮→中紫→右亮），滚动时玻璃变实并浮起阴影 */
@@ -890,6 +905,58 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .cat-item .cat-emoji{font-size:20px}
   .amount-input-wrap input{font-size:34px;width:160px}
 }
+/* 构建 #42：小屏兜底（320~340：iPhone SE 一代 / 老安卓 4.7 寸）。
+   只压缩留白与字号，不隐藏任何功能——所有入口在这一档仍完整可用 */
+@media(max-width:340px){
+  .top-bar{padding-left:14px;padding-right:14px}
+  .top-bar .title{font-size:18px}
+  .page{padding:8px 11px 84px}
+  .card{padding:13px;border-radius:16px}
+  .card2{padding:12px}
+  .quick-strip{padding:10px;border-radius:17px}
+  .qs-grid{gap:7px}
+  .qs-chip{min-height:48px;padding:9px;font-size:12.5px;border-radius:13px}
+  .qs-amt{font-size:11px}
+  .quick-amounts{gap:6px}
+  .quick-amounts button{padding:8px 2px;font-size:12.5px}
+  .today-summary{padding:11px 8px;border-radius:16px}
+  .ts-value{font-size:19px}
+  .ts-label{font-size:11px}
+  .amount-input-wrap input{font-size:30px;width:132px}
+  .cat-grid{grid-template-columns:repeat(4,1fr);gap:5px}
+  .cat-item{padding:6px 1px;gap:4px;border-radius:12px}
+  .cat-item .cat-emoji{font-size:18px}
+  .bill-item{padding:10px;gap:8px}
+  /* 320 宽下「日期 + 时间」同一行会顶出屏幕 46px：日期吃剩余宽度，时间固定 86 */
+  #page-record .row{gap:6px}
+  #page-record .row label{min-width:auto!important;margin-left:0!important}
+  #inputDate{min-width:0;width:0;flex:1}
+  #inputTime{max-width:86px!important;min-width:0;flex:0 0 86px}
+  .bottom-nav{width:calc(100% - 16px);padding:5px}
+  .bottom-nav .nav-item{font-size:10px}
+  .bottom-nav .nav-item .nav-icon{font-size:19px}
+  .modal{width:94vw;border-radius:18px}
+  .modal-overlay{padding:16px}
+  .coin-clock{padding:10px 12px;gap:9px}
+  .coin-clock-face{width:44px;height:44px}
+  .coin-clock-poem{display:none}   /* 320 宽下诗句会挤到时间读数，这一档先让位 */
+}
+/* 构建 #42：横屏短视口（手机横放 / 分屏）。收紧上下留白，把高度还给内容 */
+@media (orientation:landscape) and (max-height:560px){
+  :root{--safe-top:env(safe-area-inset-top,8px)}
+  .top-bar{padding-top:calc(var(--safe-top) + 2px);padding-bottom:6px}
+  .page{padding-top:6px;padding-bottom:76px}
+  .coin-clock{margin-bottom:8px}
+  .modal{max-height:88vh}
+  .modal-overlay{padding:14px}
+}
+/* 构建 #42：系统「增强对比度」——玻璃边框与次级文字加深，户外/低视力下仍可读 */
+@media (prefers-contrast:more){
+  :root{--t2:#55555F;--t3:#74747E;--border:#CBC7DA;--glass-border:rgba(98,89,214,.34)}
+  body.dk{--t2:#D2D2DB;--t3:#AAAAB6;--border:#4C4858;--glass-border:rgba(180,172,250,.36)}
+  body.lg .card{background:rgba(255,255,255,.97)}
+  body.dk.lg .card{background:rgba(26,26,33,.97)}
+}
 
 /* ===== 碎银创想：数据·诗·心跳·星辰 ===== */
 /* 诗歌卡：整块一个纯色完美长方形——关掉全部扫光/折射环/内高光，只留单一底色+一层外投影 */
@@ -950,6 +1017,10 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
    把"半透明底"换成"近实心底"，文字不会糊在复杂背景上，版式完全不变 */
 body:not(.lg){--glass-bg:rgba(255,255,255,.93);--glass-bg-strong:rgba(255,255,255,1);--glass-blur:none}
 body.dk:not(.lg){--glass-bg:rgba(32,32,40,.94);--glass-bg-strong:rgba(44,44,54,.99);--glass-blur:none}
+/* L2 低配：全站玻璃改成更轻的模糊，并停掉极光漂移（见 .bg-aurora 规则） */
+body.lg-lite{--glass-blur:var(--lg-blur-sm)}
+/* 这两处背后是近纯色渐变，模糊几乎看不出，低配机直接省掉两层实时背景采样 */
+body.lg-lite .coin-clock,body.lg-lite .budget-reminder{backdrop-filter:none;-webkit-backdrop-filter:none}
 
 /* —— L3 折射（构建 #37 重写：真·SDF 透镜折射）——
    旧实现用 feTurbulence 噪声位移，只是把背景「揉皱」，不是光学折射；且实测在
@@ -985,10 +1056,17 @@ body.dk.lg .coin-clock{box-shadow:var(--glass-shadow),inset 0 1px 0 rgba(255,255
 /* ===== 液态玻璃 v4（构建 #41）：材质统一 + 指针光斑 + 折射扩展 ===== */
 /* 1) 卡片薄玻璃：支持 .lg 的设备上把实心白卡换成 90% 透的玻璃卡，
       背后极光微微透出——不挂 backdrop-filter，零额外合成层开销 */
-body.lg .card{background:rgba(255,255,255,.9)}
-body.dk.lg .card{background:rgba(26,26,33,.88)}
+/* 注意排除 poem-card / star-card：它们自带深色底图，若被这条（特异性更高）刷成
+   90% 白，卡片上的金字/浅字会直接看不清——构建 #42 修复 */
+body.lg .card:not(.poem-card):not(.star-card){background:rgba(255,255,255,.9)}
+body.dk.lg .card:not(.poem-card):not(.star-card){background:rgba(26,26,33,.88)}
 body.lg .card2{background:rgba(247,247,250,.92)}
 body.dk.lg .card2{background:rgba(38,38,47,.88)}
+/* 今日收支摘要与卡片同材质（原来只有卡片透，旁边这条仍是实心，一眼能看出断层） */
+body.lg .today-summary{background:rgba(255,255,255,.9)}
+body.dk.lg .today-summary{background:rgba(26,26,33,.88)}
+/* 深色玻璃卡（诗卡/星图卡）不吃指针光斑，避免深色卡上糊一块白光 */
+body.lg .card.star-card::before{content:none}
 /* 2) 指针跟随光斑（Dock 同款手感推广到玻璃面）：按下时柔光跟到指尖，
       JS 只写 --mx/--my 两个变量，光由 ::before 的径向渐变呈现；
       z-index:-1 + .lit 时 isolation:isolate，保证光在卡片底之上、内容之下 */
@@ -1070,7 +1148,7 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
 /* —— 平板适配（小米平板等宽屏）：保持 480px 手机版式居中，不重排任何布局；
       只把模糊半径按面积调大一档（大屏上小模糊会糊成一片）、加一点外发光把玻璃"托"起来 —— */
 @media (min-width:700px){
-  :root{--glass-blur:blur(15px) saturate(175%);--lg-blur-sm:blur(11px) saturate(160%)}
+  :root{--glass-blur:blur(15px) saturate(175%);--lg-blur-sm:blur(11px) saturate(160%);--lg-rim:.7}
   #app{box-shadow:0 0 64px rgba(98,89,214,.10)}
   body.dk #app{box-shadow:0 0 64px rgba(0,0,0,.45)}
 }
@@ -1847,6 +1925,16 @@ const App={
       document.body.classList.add('dk');
     }
     this.updateDarkModeUI();
+    // 状态栏主题色跟随"实际生效"的主题（手动切深色 / 跟随系统 / 定时切换都会走这里），
+    // 不再依赖 prefers-color-scheme 与 App 内主题恰好一致
+    try{
+      const syncTheme=()=>{
+        const c=document.body.classList.contains('dk')?'#0C0C12':'#F2F2F7';
+        document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',c));
+      };
+      syncTheme();
+      new MutationObserver(syncTheme).observe(document.body,{attributes:true,attributeFilter:['class']});
+    }catch(e){}
     if(s.darkMode==='auto')this.applyAutoDark();
     if(s.darkMode==='follow')this.setDarkMode('follow',null);
     // 每分钟检查定时切换
@@ -1999,8 +2087,15 @@ const App={
       // L2 低端机：内存或核心数少 → 更轻的模糊，且不挂折射
       const mem=navigator.deviceMemory||0;               // 部分浏览器不给此值 → 0 视为不降级
       const cores=navigator.hardwareConcurrency||2;
-      if((mem>0&&mem<=2)||cores<=2)b.classList.add('lg-lite');
-      else b.classList.remove('lg-lite');
+      if((mem>0&&mem<=2)||cores<=2){b.classList.add('lg-lite');b.classList.add('perf-low');}
+      else{b.classList.remove('lg-lite');b.classList.remove('perf-low');}
+      // 页面切到后台时冻结极光/时钟等持续动画（CSS 只认这个 class），回前台立刻恢复
+      if(!window.__lgVisBound){
+        window.__lgVisBound=1;
+        document.addEventListener('visibilitychange',function(){
+          document.body.classList.toggle('doc-hidden',document.hidden);
+        },{passive:true});
+      }
     }catch(e){/* 探测失败则保持降级态，不影响布局 */}
   },
   // ===== 液态玻璃按压（构建 #35）=====
@@ -6062,11 +6157,14 @@ const App={
       return;
     }
     c.innerHTML=goals.map(g=>{
-      const pct=Math.min((g.current/g.target)*100,100);
-      const remaining=g.target-g.current;
+      // 兼容旧快照/手工导入的目标：缺 current 或 target 时按 0 处理，
+      // 否则 toFixed 直接抛错，整块存储目标区会空白（构建 #42 加固）
+      const cur=Number(g.current)||0, tgt=Number(g.target)||0;
+      const pct=tgt>0?Math.min((cur/tgt)*100,100):0;
+      const remaining=tgt-cur;
       const daysLeft=Math.ceil((new Date(g.date)-new Date())/(1000*60*60*24));
       return '<div class="goal-item">'+
-        '<div class="goal-header"><span class="goal-emoji">'+(g.icon||'🎯')+'</span><span class="goal-name">'+App.escapeHtml(g.name)+'</span><span class="goal-amount">¥'+g.current.toFixed(2)+' / ¥'+g.target.toFixed(2)+'</span></div>'+
+        '<div class="goal-header"><span class="goal-emoji">'+(g.icon||'🎯')+'</span><span class="goal-name">'+App.escapeHtml(g.name)+'</span><span class="goal-amount">¥'+cur.toFixed(2)+' / ¥'+tgt.toFixed(2)+'</span></div>'+
         '<div class="goal-bar-wrap"><div class="goal-bar" style="width:'+pct+'%;background:'+(g.color||'var(--p)')+'"></div></div>'+
         '<div class="goal-meta"><span>'+(pct>=100?'已完成！':pct.toFixed(0)+'%')+'</span>'+(daysLeft>0?'<span>剩余 '+daysLeft+' 天</span>':'')+'</div>'+
         '<div class="goal-actions">'+

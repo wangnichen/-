@@ -236,7 +236,7 @@ python3 -m http.server 8080
 ### 6.4 一致性校验
 
 ```bash
-aapt2 dump badging suiyinji.apk | head -2          # versionCode='52'
+aapt2 dump badging suiyinji.apk | head -2          # versionCode='53'
 apksigner verify --print-certs suiyinji.apk
 unzip -p suiyinji.apk assets/index.html | md5sum
 md5sum index.html                                       # 两行一致

@@ -34,7 +34,7 @@
 | 07 | `07-reproduce.md` | 环境、依赖清单、环境变量模板、复现步骤、一致性校验 |
 | 08 | `08-video.md` | 5 分钟 1080p 录制的镜头清单、素材位置、剪辑参数 |
 | — | `screenshots/` | 十一张真机尺寸截图（390×844），含欢迎页、AI 中枢、借还记录、订阅管家与战报 |
-| — | `apk/suiyinji.apk` | Android 安装包，versionCode 52，内置端侧模型 |
+| — | `apk/suiyinji.apk` | Android 安装包，versionCode 53，内置端侧模型 |
 | — | `web/index.html` | 单文件网页版，浏览器直接打开 |
 | — | `source/` | 完整源码、Android 壳工程与构建脚本 |
 | — | `demo/subtitle.srt` | 字幕 33 条，覆盖 0:00–5:00；录制参数见 `08-video.md` |

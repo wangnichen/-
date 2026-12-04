@@ -3812,6 +3812,8 @@ const App={
     // Render list
     const list=document.getElementById('billList');
     const empty=document.getElementById('billEmpty');
+    // 分片渲染令牌：连点/快速搜索会连续触发渲染，旧渲染的待追加帧据此作废
+    const token=(this._billsTok||0)+1;this._billsTok=token;
     if(filtered.length===0){
       list.innerHTML='';
       empty.style.display='flex';
@@ -3819,7 +3821,8 @@ const App={
       empty.style.display='none';
       // 少量记录才播逐条入场动画；上千条时 1500 个并发动画会把首屏卡死
       const animate=filtered.length<=40;
-      list.innerHTML=filtered.map((r,idx)=>{
+      this._tb={today:dstr(new Date()),yesterday:dstr(new Date(Date.now()-86400000))};  // 时间徽标日期按次刷新
+      const htmlAt=(r,idx)=>{
         const cat=this.getCatData(r.cat);
         const hasCat=!!r.cat;   // 没选分类：不显示分类图标和名称，只留时间/备注/金额
         const moodIcon=r.mood?MOODS[r.mood]:'';
@@ -3839,7 +3842,20 @@ const App={
           '<div class="bill-actions" onclick="event.stopPropagation()">'+
           '<button onclick="App.enterEditById(\''+r.id+'\')" title="编辑">✏️</button>'+
           '<button onclick="App.deleteRecord(\''+r.id+'\')" title="删除">🗑️</button></div></div>';
-      }).join('');
+      };
+      // 500 条一次性 innerHTML 是 >100ms 的长任务（首次进账单页、搜索、切筛选都会顿一下）。
+      // 改为：前 60 条同步出首屏，其余按帧追加，单帧约 15ms 内，肉眼无感
+      const CHUNK=60;
+      list.innerHTML=filtered.slice(0,CHUNK).map(htmlAt).join('');
+      let i=CHUNK;
+      const pump=()=>{
+        if(this._billsTok!==token)return;   // 已被更新的渲染取代
+        const part=filtered.slice(i,i+CHUNK);
+        list.insertAdjacentHTML('beforeend',part.map((r,j)=>htmlAt(r,i+j)).join(''));
+        i+=CHUNK;
+        if(i<filtered.length)requestAnimationFrame(pump);
+      };
+      if(i<filtered.length)requestAnimationFrame(pump);
     }
     document.getElementById('recordCount').textContent=filtered.length+' 条';
   },
@@ -3886,9 +3902,11 @@ const App={
   // ===== Time Formatting & Calibration =====
   formatTimeBadge(dateStr,timeStr){
     if(!dateStr)return '';
-    const today=dstr(new Date());
+    // 今天/昨天每次渲染只算一次（列表一次渲染数百条，逐条 new Date 是隐性开销）
+    const tb=this._tb||(this._tb={today:dstr(new Date()),yesterday:dstr(new Date(Date.now()-86400000))});
+    const today=tb.today;
     const isToday=dateStr===today;
-    const yesterday=dstr(new Date(Date.now()-86400000));
+    const yesterday=tb.yesterday;
     const isYesterday=dateStr===yesterday;
     const parts=dateStr.split('-');
     const shortDate=parseInt(parts[1])+'/'+parseInt(parts[2]);

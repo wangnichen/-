@@ -9,12 +9,12 @@
 | --- | --- | --- |
 | 代码仓库 Public 或提供评审访问权限 | github.com/wangnichen/sui-yin-ji（公开） | 已完成 |
 | Git 提交完整、细粒度，禁止一次性提交 | 85+ 次提交，按功能模块与 AI 协同拆分；见仓库 `git log` | 已完成 |
-| 每次提交对应一次 AI 核心对话或一个功能模块 | 提交信息标注模块；`06-ai-log.md` 记录十次主迭代 | 已完成 |
-| AI 对话历史导出（Prompt 与输出，至少 3 个完整迭代，建议 10 页以上） | `06-ai-log.md`（十个迭代，含原始 Prompt、AI 输出代码、纠偏与验证） | 已完成 |
+| 每次提交对应一次 AI 核心对话或一个功能模块 | 提交信息标注模块；`06-ai-log.md` 记录十一次主迭代 | 已完成 |
+| AI 对话历史导出（Prompt 与输出，至少 3 个完整迭代，建议 10 页以上） | `06-ai-log.md`（十一个迭代，含原始 Prompt、AI 输出代码、纠偏与验证） | 已完成 |
 | Prompt 迭代历史（怎么改、怎么验证） | `06-ai-log.md` 第 8 节「Prompt 设计原则」 | 已完成 |
 | 复现性声明与 README（环境、依赖、环境变量模板） | `07-reproduce.md` + 仓库 `README.md` | 已完成 |
 | 演示视频 5 分钟、MP4 1080p，含至少 2 分钟 AI 协同过程重现 | `08-video.md` + `demo/` 字幕、`05-script.md` 解说词 | **需本人录制** |
-| 技术文档 PDF，≤30 页，覆盖架构/实现/Prompt 协同/复现/工程化 | `tech.pdf`（A4，9 页） | 已完成 |
+| 技术文档 PDF，≤30 页，覆盖架构/实现/Prompt 协同/复现/工程化 | `tech.pdf`（A4，10 页） | 已完成 |
 | 作品可运行（安装包 / 网页版） | `apk/suiyinji.apk`、`web/index.html` | 已完成 |
 | 原创性与合规 | `04-original.md` | 已完成 |
 
@@ -30,11 +30,11 @@
 | 03 | `03-run.md` | 网页版 / Android 两种运行方式、5 分钟演示流程、构建复现 |
 | 04 | `04-original.md` | 原创声明、第三方依赖与许可证、数据与隐私合规 |
 | 05 | `05-script.md` | 分镜表与逐段解说词，可直接照读录制 |
-| 06 | `06-ai-log.md` | 十个完整迭代：原始 Prompt、AI 输出、人工纠偏、验证证据 |
+| 06 | `06-ai-log.md` | 十一个完整迭代：原始 Prompt、AI 输出、人工纠偏、验证证据 |
 | 07 | `07-reproduce.md` | 环境、依赖清单、环境变量模板、复现步骤、一致性校验 |
 | 08 | `08-video.md` | 5 分钟 1080p 录制的镜头清单、素材位置、剪辑参数 |
 | — | `screenshots/` | 十一张真机尺寸截图（390×844），含欢迎页、AI 中枢、借还记录、订阅管家与战报 |
-| — | `apk/suiyinji.apk` | Android 安装包，versionCode 51，内置端侧模型 |
+| — | `apk/suiyinji.apk` | Android 安装包，versionCode 52，内置端侧模型 |
 | — | `web/index.html` | 单文件网页版，浏览器直接打开 |
 | — | `source/` | 完整源码、Android 壳工程与构建脚本 |
 | — | `demo/subtitle.srt` | 字幕 33 条，覆盖 0:00–5:00；录制参数见 `08-video.md` |

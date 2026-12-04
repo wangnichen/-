@@ -56,7 +56,7 @@
   --t-page:.42s;
 }
 /* ===== CSS Variables ===== */
-/* 构建 #32「紫曜」：主色回到有辨识度的靛紫（比 #31 更深、更饱和，但不刺眼），
+/* 「紫曜」：主色回到有辨识度的靛紫（比上一版更深、更饱和，但不刺眼），
    背景保留 iOS 分组灰，紫只出现在需要被看见的地方 */
 :root{
   --p:#6259D6;--p2:#8B7BE8;
@@ -266,7 +266,7 @@ body.dk .nav-indicator::before{box-shadow:inset 0 0 12px rgba(255,255,255,.25)}
 /* ===== 液态玻璃增强层：极光背景 / 顶栏折射光线 / 按钮流光 / 选中脉冲 ===== */
 /* 背景极光：三团缓慢漂移的柔光，玻璃卡片透出它们才真正有“液态”流动感
    纯 radial-gradient + transform（零 filter 模糊），只走合成层，滚动不吃帧 */
-/* 构建 #42 v5：极光底下再垫一层纵向渐变（顶部偏亮偏紫 → 底部收回分组灰），
+/* v5：极光底下再垫一层纵向渐变（顶部偏亮偏紫 → 底部收回分组灰），
    配合顶部天光/底部收敛两层径向压光，背景才有"雾面纵深"而不是整块平涂 */
 .bg-aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
   background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg) 48%,var(--bg-bottom) 100%)}
@@ -335,7 +335,7 @@ body.dk .section-title{background:linear-gradient(100deg,var(--glass-bg) 0%,rgba
 
 /* ===== Cards — 液态玻璃核心（SDF 边缘折射 + 定向高光 + 接触阴影） ===== */
 .card{position:relative;background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);transition:transform var(--t-fast) var(--spring-card),background .3s,box-shadow .3s;animation:cardIn .4s var(--spring-card) both;border:1px solid var(--border);overflow:hidden}
-/* 构建 #31：内容卡片统一为实心白卡（iOS 分组样式）——玻璃只保留给顶栏、Dock 与弹层，
+/* 内容卡片统一为实心白卡（iOS 分组样式）——玻璃只保留给顶栏、Dock 与弹层，
    既更像原生系统，也省掉每张卡的 backdrop-filter 合成开销 */
 body.lg .card::after,body.dk.lg .card::after,body.lg .card2::after,body.dk.lg .card2::after{content:none;background:none;opacity:0}
 /* 流动反光条已整体移除：它会在卡片上形成一条生硬的长方形横条（浅色发白、深色发灰），只留静态高光 + 折射环 */
@@ -365,7 +365,7 @@ body.dk .section-title{color:#8E8E93;background:none}
 /* ===== Page 1: Record ===== */
 /* touch-action:none —— 旧版 pan-y 会让 Android WebView 把手势当作「可垂直滚动」候选，
    拖动前几帧不确认水平意图、甚至在判定期间发 pointercancel，体感就是「按不住／拖两下就断」。
-   这个控件本身不承载页面滚动，关掉手势接管是安全的（构建 #22） */
+   这个控件本身不承载页面滚动，关掉手势接管是安全的 */
 .type-toggle{position:relative;display:flex;gap:0;background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid var(--glass-border);border-radius:var(--r);padding:3px;margin-bottom:16px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* 果冻滑块：支出在左、收入在右，切换时从一边 Q 弹滑到另一边。
    配色与 Dock 玻璃滑块完全统一：淡紫白玻璃 + 同款内阴影（替换原来的实心紫色块） */
@@ -702,7 +702,7 @@ body.dk #statsWidgets.grid-view .widget-box{
 /* 报告里的数据小卡：统一玻璃底 + 上下内高光 */
 .ai-tile{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:18px;padding:10px;text-align:center;box-shadow:var(--glass-inset-top),var(--glass-inset-bottom)}
 
-/* ===== AI 悬浮球（构建 #46）=====
+/* ===== AI 悬浮球=====
    常驻的一颗液态玻璃球，点开是端侧 AI 功能中枢。
    像系统悬浮球一样：按住拖动、松手贴边吸附并半隐藏（只露一小半）；
    点隐藏的半边会先弹出完整球体并打开中枢，拖出即恢复。
@@ -760,7 +760,7 @@ body.modal-open .bg-aurora i,
 body.modal-open .ai-orb::before{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ai-orb::before{animation:none}}
 @media(max-width:340px){.ai-orb{width:50px;height:50px}}
-/* ===== 液态玻璃悬浮球（构建 #47，参考 AndroidLiquidGlass）=====
+/* ===== 液态玻璃悬浮球（参考 AndroidLiquidGlass）=====
    走全站同一套 SDF 折射管线：JS 按 56×56 生成圆形位移图并挂到 backdrop-filter，
    背景被球体边缘真实折射（带三通道色散）。这里只把底色压透、边缘高光加强，
    让折射透得出来；SDF 不可用（L0/L1/L2/门控失败）时自动退回上面的实心玻璃球。 */
@@ -792,7 +792,7 @@ body.lg-sdf .ai-orb.dragging::before{opacity:.34}
 /* 拖拽时球体轻微"流动"：超椭圆压扁一点，松手弹回正圆 */
 body.lg-sdf .ai-orb.dragging{border-radius:50% 47% 50% 53% / 53% 50% 47% 50%}
 
-/* ===== AI 中枢弹层（构建 #46）：一屏 AI 能力入口 ===== */
+/* ===== AI 中枢弹层：一屏 AI 能力入口 ===== */
 .ai-hub-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:14px;border-radius:22px;margin-bottom:14px;color:#fff;
   background:linear-gradient(135deg,#5A51CF 0%,#7E72DE 58%,#9587EA 100%);
   border:1px solid rgba(255,255,255,.24);
@@ -924,7 +924,7 @@ body.dk .ai-hub-card .tag{background:rgba(160,152,240,.14);border-color:rgba(160
 .modal-overlay{position:fixed;inset:0;background:rgba(20,18,35,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:9990;display:none;align-items:center;justify-content:center;animation:fadeIn .2s ease;padding:28px}
 .modal-overlay.show{display:flex}
 .modal-overlay.sheet{align-items:flex-end;padding:0}
-/* 欢迎页这类内容较长的弹窗：上限放宽到 84vh，避免底部被裁切（构建 #51） */
+/* 欢迎页这类内容较长的弹窗：上限放宽到 84vh，避免底部被裁切 */
 .modal-overlay.tall .modal{max-height:84vh}
 /* 矮屏（如 320×700）：84vh 仍放不下欢迎页，直接贴满可用高度 */
 @media(max-height:760px){.modal-overlay.tall .modal{max-height:calc(100vh - 18px)}}
@@ -1058,7 +1058,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .top-time::before{content:'北京';font-size:11px;font-weight:600;color:var(--t2);letter-spacing:.2px}
   .top-time{padding:4px 8px;gap:4px}
 }
-/* 构建 #42：小屏兜底（320~340：iPhone SE 一代 / 老安卓 4.7 寸）。
+/* 小屏兜底（320~340：iPhone SE 一代 / 老安卓 4.7 寸）。
    只压缩留白与字号，不隐藏任何功能——所有入口在这一档仍完整可用 */
 @media(max-width:340px){
   .top-bar{padding-left:14px;padding-right:14px}
@@ -1098,7 +1098,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .top-time::before{font-size:10.5px}
   .top-time b{letter-spacing:0}
 }
-/* 构建 #42：横屏短视口（手机横放 / 分屏）。收紧上下留白，把高度还给内容 */
+/* 横屏短视口（手机横放 / 分屏）。收紧上下留白，把高度还给内容 */
 @media (orientation:landscape) and (max-height:560px){
   :root{--safe-top:env(safe-area-inset-top,8px)}
   .top-bar{padding-top:calc(var(--safe-top) + 2px);padding-bottom:6px}
@@ -1107,7 +1107,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .modal{max-height:88vh}
   .modal-overlay{padding:14px}
 }
-/* 构建 #42：系统「增强对比度」——玻璃边框与次级文字加深，户外/低视力下仍可读 */
+/* 系统「增强对比度」——玻璃边框与次级文字加深，户外/低视力下仍可读 */
 @media (prefers-contrast:more){
   :root{--t2:#55555F;--t3:#74747E;--border:#CBC7DA;--glass-border:rgba(98,89,214,.34)}
   body.dk{--t2:#D2D2DB;--t3:#AAAAB6;--border:#4C4858;--glass-border:rgba(180,172,250,.36)}
@@ -1179,7 +1179,7 @@ body.lg-lite{--glass-blur:var(--lg-blur-sm)}
 /* 这两处背后是近纯色渐变，模糊几乎看不出，低配机直接省掉两层实时背景采样 */
 body.lg-lite .coin-clock,body.lg-lite .budget-reminder{backdrop-filter:none;-webkit-backdrop-filter:none}
 
-/* —— L3 折射（构建 #37 重写：真·SDF 透镜折射）——
+/* —— L3 折射（重写：真·SDF 透镜折射）——
    旧实现用 feTurbulence 噪声位移，只是把背景「揉皱」，不是光学折射；且实测在
    Android WebView 上走超慢合成路径，全页挂满后旗舰机也掉帧（v2.5 已整页禁用）。
    新实现（见文件末尾「液态玻璃 v3」脚本）：按元素自身尺寸生成超椭圆 SDF 位移图，
@@ -1203,18 +1203,18 @@ body.dk.lg-sdf .modal{background:rgba(28,28,38,.74)}
 /* 裁切弹层是全屏黑底取景，挂折射没有意义，用 !important 压掉 JS 写上的 inline 滤镜 */
 body.crop-open .modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-/* 构建 #40：玻璃表面统一——碎银时钟与新快捷条同走一套 --glass 光学层，
+/* 玻璃表面统一——碎银时钟与新快捷条同走一套 --glass 光学层，
    首屏从上到下是同一种材质，不再是「玻璃条 / 白卡 / 玻璃条」来回跳 */
 body.lg .coin-clock{background:var(--glass-bg);border-color:var(--glass-border);
   backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
   box-shadow:var(--glass-shadow),var(--glass-inset-top)}
 body.dk.lg .coin-clock{box-shadow:var(--glass-shadow),inset 0 1px 0 rgba(255,255,255,.07)}
 
-/* ===== 液态玻璃 v4（构建 #41）：材质统一 + 指针光斑 + 折射扩展 ===== */
+/* ===== 液态玻璃 v4：材质统一 + 指针光斑 + 折射扩展 ===== */
 /* 1) 卡片薄玻璃：支持 .lg 的设备上把实心白卡换成 90% 透的玻璃卡，
       背后极光微微透出——不挂 backdrop-filter，零额外合成层开销 */
 /* 注意排除 poem-card / star-card：它们自带深色底图，若被这条（特异性更高）刷成
-   90% 白，卡片上的金字/浅字会直接看不清——构建 #42 修复 */
+   90% 白，卡片上的金字/浅字会直接看不清——已修复 */
 body.lg .card:not(.poem-card):not(.star-card){background:rgba(255,255,255,.9)}
 body.dk.lg .card:not(.poem-card):not(.star-card){background:rgba(26,26,33,.88)}
 body.lg .card2{background:rgba(247,247,250,.92)}
@@ -1287,7 +1287,7 @@ body.lg .type-toggle::after{
 body.dk.lg .section-title::after{opacity:calc(var(--lg-rim) * .42)}
 body.dk.lg .today-summary::after,
 body.dk.lg .type-toggle::after{opacity:calc(var(--lg-rim) * .5)}
-/* 构建 #31：章节标题改为纯文字、今日摘要与分段控件改为实心卡片，
+/* 章节标题改为纯文字、今日摘要与分段控件改为实心卡片，
    三者都不再叠玻璃折射环（白卡叠白环只会显脏） */
 body.lg .section-title::after,
 body.lg .today-summary::after,
@@ -1309,7 +1309,7 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
   #app{box-shadow:0 0 64px rgba(98,89,214,.10)}
   body.dk #app{box-shadow:0 0 64px rgba(0,0,0,.45)}
 }
-/* 构建 #43：桌面/大平板上的「悬浮屏」形态——参考 iPhone 与小米 Fold 的大圆角机身，
+/* 桌面/大平板上的「悬浮屏」形态——参考 iPhone 与小米 Fold 的大圆角机身，
    把 480px 版式放进一块带 44px 圆角的玻璃屏幕里，四周留出背景与投影。
    #app 带 contain:layout，内部 fixed 的 Dock/弹层天然以它为包含块，圆角裁剪不会漏边。 */
 @media (min-width:700px) and (min-height:640px){
@@ -1320,7 +1320,7 @@ body.dk.lg .type-toggle::after{content:none;background:none;opacity:0}
   body.dk #app{box-shadow:0 40px 100px rgba(0,0,0,.65),0 0 0 6px rgba(28,28,36,.92),0 0 0 7px rgba(160,152,240,.16),inset 0 0 0 1px rgba(255,255,255,.07)}
   .bottom-nav{max-width:calc(100% - 32px)}
 }
-/* ===== 快捷记账条（构建 #40）：紧贴「记一笔」的宽卡双列，一眼可见、一按即记 ===== */
+/* ===== 快捷记账条：紧贴「记一笔」的宽卡双列，一眼可见、一按即记 ===== */
 .quick-strip{position:relative;margin:16px 0 12px;padding:12px;border-radius:26px;overflow:hidden;
   background:var(--glass-bg);border:1px solid var(--glass-border);
   backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
@@ -1382,7 +1382,7 @@ body.dk .qs-add{background:rgba(255,255,255,.04)}
 .qf-cats button.active{background:var(--p);color:#fff;border-color:var(--p)}
 .qf-save{width:100%;height:44px;border-radius:18px;background:var(--p);color:#fff;font-family:inherit;font-size:14px;font-weight:600;border:none}
 .qf-save:active{opacity:.85}
-/* 微信/支付宝账单导入（构建 #26） */
+/* 微信/支付宝账单导入 */
 .bill-guide{border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--card2)}
 .bill-guide-t{font-size:12px;font-weight:700;padding:9px 12px 2px;color:var(--text)}
 .bill-guide-b{font-size:11.5px;color:var(--t2);line-height:1.65;padding:0 12px 9px}
@@ -1417,7 +1417,7 @@ body.dk .qs-add{background:rgba(255,255,255,.04)}
 .confirm-ok{background:var(--red);color:#fff}
 .confirm-ok:active,.confirm-cancel:active{opacity:.8}
 
-/* ===== 液态玻璃按压层（构建 #35）：按下处像果冻一样化开 =====
+/* ===== 液态玻璃按压层：按下处像果冻一样化开 =====
    思路参考 AndroidLiquidGlass / LiquidGlassUI 的「折射高光 + 菲涅尔边 + 弹性形变」，
    在 WebView 中用「按压点径向高光 + 扩散光环 + 果冻回弹」还原按下时玻璃化开的手感。
    动画只走 transform/opacity（合成层），最多同时 3 个；低端机去掉模糊只留高光 */
@@ -1455,12 +1455,12 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
     corner-shape:squircle;
   }
 }
-/* ===== 数据备份与恢复（构建 #38） ===== */
+/* ===== 数据备份与恢复 ===== */
 .bak-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
 .bak-day{font-size:14px;font-weight:600;color:var(--text)}
 .bak-sub{font-size:11px;color:var(--t2);margin-top:3px}
 .bak-btn{padding:8px 16px;border-radius:999px;border:1px solid var(--p);background:transparent;color:var(--p);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0}
-/* ===== 订阅管家（构建 #50）：每月固定扣款清单 ===== */
+/* ===== 订阅管家：每月固定扣款清单 ===== */
 .sub-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--glass-border)}
 .sub-main{flex:1;min-width:0}
 .sub-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1562,7 +1562,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
         <button data-mood="neutral" onclick="App.setMood('neutral')">😐 一般</button>
         <button data-mood="sad" onclick="App.setMood('sad')">😔 后悔</button>
       </div>
-      <!-- 快捷记账条（构建 #40）：紧贴「记一笔」，宽卡双列，常记开销一眼可见、一按即记 -->
+      <!-- 快捷记账条：紧贴「记一笔」，宽卡双列，常记开销一眼可见、一按即记 -->
       <div class="quick-strip" id="quickStrip">
         <div class="qs-head">
           <span class="qs-title">⚡ 快捷记账</span>
@@ -1730,6 +1730,12 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="menu-item" onclick="App.showLoansModal()">
         <span class="menu-icon">🤝</span><span class="menu-text">借还记录</span><span class="menu-right" id="loansLabel" style="font-size:12px;color:var(--t3)"></span><span class="menu-arrow">›</span>
       </div>
+      <div class="menu-item" onclick="App.showAAModal()">
+        <span class="menu-icon">🧮</span><span class="menu-text">AA 分账</span><span class="menu-right" style="font-size:12px;color:var(--t3)">聚餐一键分摊</span><span class="menu-arrow">›</span>
+      </div>
+      <div class="menu-item" onclick="App.showWishesModal()">
+        <span class="menu-icon">⏳</span><span class="menu-text">心愿冷静期</span><span class="menu-right" id="wishesLabel" style="font-size:12px;color:var(--t3)"></span><span class="menu-arrow">›</span>
+      </div>
       <div class="menu-item" onclick="App.showCapsule()">
         <span class="menu-icon">📮</span><span class="menu-text">时间胶囊</span><span class="menu-arrow">›</span>
       </div>
@@ -1757,7 +1763,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v4.0 · 构建 #51</div>
+        <div class="author-ver">碎银记 v4.1</div>
       </div>
     </div>
   </div>
@@ -1779,7 +1785,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
     </button>
   </div>
 
-  <!-- AI 悬浮球（构建 #46）：按住可拖动、贴边自动半隐藏，点开是端侧 AI 功能中枢 -->
+  <!-- AI 悬浮球：按住可拖动、贴边自动半隐藏，点开是端侧 AI 功能中枢 -->
   <button class="ai-orb" id="aiOrb" type="button" aria-label="AI 功能中枢（按住可拖动）" title="AI 功能中枢 · 按住拖动">
     <svg viewBox="0 0 24 24" width="27" height="27" fill="none" aria-hidden="true" style="display:block"><path d="M7.6 3.4h8.8l4.2 5.8L12 21 3.4 9.2l4.2-5.8Z" fill="rgba(255,255,255,.26)" stroke="rgba(255,255,255,.97)" stroke-width="1.5" stroke-linejoin="round"/><path d="M3.4 9.2h17.2M7.6 3.4 9 9.2l3 11.8 3-11.8 1.4-5.8" stroke="rgba(255,255,255,.78)" stroke-width="1.2" stroke-linejoin="round"/></svg>
     <span class="orb-dot" aria-hidden="true"></span>
@@ -1830,7 +1836,7 @@ const CATS=[
   {k:'other',n:'其他',i:'📋',c:'#78909c',bg:'#f0f2f5'},
 ];
 const EC=['food','transport','shopping','entertain','housing','medical','edu','shower','other'];
-// ===== 分类关键词表（构建 #23）=====
+// ===== 分类关键词表=====
 // 两处共用：文本导入的关键词猜测 + 截图 OCR 的本地规则预解析。
 // 顺序即优先级，越具体的排越前——注意「三江学院_南区食堂_餐费支出」这类真实账单，
 // 收款方带「学院」极易被误判成教育，所以 food 必须压过 edu，且 edu 不收「学院」这种泛词。
@@ -1968,9 +1974,9 @@ const App={
       this.showToast(quota?'⚠️ 存储空间已满，本次修改未保存，请导出备份':'⚠️ 保存失败，请检查存储权限');
     }
     this._ver++;                  // 任一数据变更 → 全局版本号 +1，切页渲染据此跳过无变化的重建
-    this.autoSnapshot();          // 构建 #38：每天第一次写数据前留一份完整快照
+    this.autoSnapshot();          // 每天第一次写数据前留一份完整快照
   },
-  // ===== 本地自动快照（构建 #38）=====
+  // ===== 本地自动快照=====
   // 记账工具最不可接受的故障是「账没了」：换机、误删、清理站点数据都会丢账本。
   // 这里每天第一次写入前留一份完整快照（账本 + 预算 + 资料），滚动保留 7 份；
   // 执行恢复前再自动留一份「恢复前快照」，相当于给账本上双保险，且数据全部只存在本机。
@@ -2198,7 +2204,7 @@ const App={
     idle(function(){self.renderProfile();self.renderAchievements();});
     // 启动公告
     this._showWelcome();
-    // 【构建 #22】启动阶段不再做任何 AI 预热。
+    // 启动阶段不再做任何 AI 预热。
     // 旧版在这里 4s 后空闲加载引擎模块 + OCR 引擎 + 首次模型释放，虽然不含 491MB LLM，
     // 但仍会在用户刚进首页时占用主线程与内存，低端机上表现为「刚打开有点卡」。
     // 现在端侧 AI 完全按需：只有用户真的进入截图识别 / AI 对话 / 三师会诊时才加载对应资源。
@@ -2206,7 +2212,7 @@ const App={
 
   // ===== Welcome Announcement =====
   _showWelcome(){
-    const ver='3.0.0';
+    const ver='4.1';
     const s=this.getSettings();
     if(s.welcomeVer===ver)return;
     setTimeout(()=>{
@@ -2240,10 +2246,10 @@ const App={
         '</div></div>'+
 
         '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:8px 12px;margin-bottom:8px;border:1px solid rgba(98,89,214,.15)">'+
-        '<div style="font-weight:700;color:var(--p);font-size:12.5px;margin-bottom:4px">🆕 v4.0 参赛版</div>'+
+        '<div style="font-weight:700;color:var(--p);font-size:12.5px;margin-bottom:4px">🆕 v4.1 国赛参赛版</div>'+
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
-        '<div>💎 AI 悬浮球</div><div>🩺 三师会诊</div>'+
-        '<div>🧊 液态玻璃</div><div>🛡️ 自动快照</div>'+
+        '<div>⏳ 心愿冷静期</div><div>🧮 AA 分账</div>'+
+        '<div>🤝 借还记录</div><div>🔥 连续打卡</div>'+
         '</div></div>'+
 
         '<div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.6;padding:0">'+
@@ -2258,7 +2264,7 @@ const App={
 
   // ===== Page Switching：水平 transform 偏移，页面永不卸载 =====
   PAGE_ORDER:['record','bills','stats','profile'],
-  // ===== 液态玻璃：能力分级（构建 #37）=====
+  // ===== 液态玻璃：能力分级=====
   // 只做 L1/L2 两级能力判定；L3 的折射（SVG SDF 位移 + 三通道色散）交给文件末尾的
   // 「液态玻璃 v3」脚本，那里有真实能力探测、按尺寸生成滤镜、帧耗时门控与自动降级。
   initGlass(){
@@ -2282,7 +2288,7 @@ const App={
       }
     }catch(e){/* 探测失败则保持降级态，不影响布局 */}
   },
-  // ===== 液态玻璃按压（构建 #35）=====
+  // ===== 液态玻璃按压=====
   // 按下按钮/菜单/底部 Tab 时，以手指落点为中心铺开一层玻璃高光 + 扩散光环，宿主同步果冻回弹。
   // 全部走 transform/opacity（合成层），不触发布局；最多保留 3 个节点，低端机自动去掉模糊。
   initLiquidPress(){
@@ -2348,7 +2354,7 @@ const App={
       },{passive:true,capture:true});
     }catch(e){/* 动画不可用则静默降级，不影响任何功能 */}
   },
-  // ===== 液态玻璃 v4（构建 #41）：卡片指针跟随光斑 =====
+  // ===== 液态玻璃 v4：卡片指针跟随光斑 =====
   // Dock 的「触控跟随光斑」手感推广到玻璃卡片：按下时柔光跟到指尖（rAF 合帧只写
   // --mx/--my 两个百分比变量，gBCR 只在按下瞬间取一次缓存），松手淡出。
   // 亮度全部由 CSS 承担（body.lg 才有 ::before 光层），低端机/降级设备零开销。
@@ -2609,7 +2615,7 @@ const App={
   },
   // 液态玻璃指示器拖拽：拖动全程只写 transform（合成层，不碰布局），松手才提交一次 left
   // 液态玻璃指示器拖拽：拖动全程只写 transform（合成层，不碰布局），松手才提交一次 left
-  // 【构建 #22 重写】根因：旧版把 pointer / touch / mouse 当成三条需要按 pointerId 过滤、中途还要
+  // 【重写】根因：旧版把 pointer / touch / mouse 当成三条需要按 pointerId 过滤、中途还要
   // 改绑的输入流。APK 的 Android WebView 里 pointerdown 与后续 move 的 pointerId 常不一致，甚至
   // 只派发 touchmove 不派发 pointermove —— 于是「按得住但拖不动」反复出现。现在回归 v2.5 的朴素
   // 单状态机：任一流的 down 建立拖动、任一流的 move 推动、任一流的 up 收尾，不做任何 id 过滤。
@@ -2801,7 +2807,7 @@ const App={
   },
   // 收支滑块（支出/收入）拖拽：tt-slider 是 pointer-events:none 的纯装饰层，
   // 在容器上监听按下，让玻璃块 1:1 跟手：过中线轻震提示换侧，松手落在哪侧就提交哪侧。
-  // 【构建 #22 重写】与 Dock 滑块同一套单状态机：不按 pointerId 过滤，任一流都能推动/收尾
+  // 【重写】与 Dock 滑块同一套单状态机：不按 pointerId 过滤，任一流都能推动/收尾
   initTypeDrag(){
     const tg=document.getElementById('typeToggle');
     const sl=document.getElementById('ttSlider');
@@ -3151,7 +3157,7 @@ const App={
     o.className='modal-overlay show'+(type==='sheet'?' sheet':'')+(type==='tall'?' tall':'');
     document.body.classList.add('modal-open');
     // 清掉上一个弹窗的关闭定时器：closeModal 的 200ms 动画定时器若在开新弹窗后才到点，
-    // 会把刚 show 的新弹窗重新摘掉（点遮罩关闭后立刻弹新框的竞态，构建 #29 补齐）
+    // 会把刚 show 的新弹窗重新摘掉（点遮罩关闭后立刻弹新框的竞态，补齐）
     if(this._modalTimer){clearTimeout(this._modalTimer);this._modalTimer=null;}
     // 提取 h3 作为标题（如果有的话），否则用默认
     const titleMatch=html.match(/<h3[^>]*>([\s\S]*?)<\/h3>/);
@@ -3184,7 +3190,7 @@ const App={
       this._cropDirty=false;
       document.body.classList.remove('crop-open');
     }
-    // 关闭即作废待确认结果（构建 #29）：识别结果 / 账单导入预览属于"带确认按钮的弹窗"，
+    // 关闭即作废待确认结果：识别结果 / 账单导入预览属于"带确认按钮的弹窗"，
     // 用户点 ✕ 或遮罩关闭＝放弃，不清理会被下一次流程误消费旧数据
     this._aiPending=null;
     window._billImport=null;
@@ -3505,7 +3511,7 @@ const App={
 
     // Render filters —— 标签组是静态的（全部/今天/本周/本月 + 分类常量），
     // 只在首次构建一次 DOM；之后每次渲染只切换 active 类，
-    // 旧版搜索/筛选时每敲一个字都 innerHTML 重建整组标签（构建 #51 性能优化）
+    // 旧版搜索/筛选时每敲一个字都 innerHTML 重建整组标签（性能优化）
     const ft=document.getElementById('filterTags');
     if(!this._ftBuilt){
       this._ftBuilt=true;
@@ -3704,11 +3710,11 @@ const App={
     });
   },
 
-  // ===== 快捷记账：固定开销一键记（构建 #25，朋友需求）=====
+  // ===== 快捷记账：固定开销一键记（朋友需求）=====
   // 用户自建固定开销（如「吹头发 ¥30」），点一下即按当前日期/时间记一笔，不用每次填表单
   getQuickItems(){return this._load('quick',[])},
   saveQuickItems(v){this._save('quick',v)},
-  // ===== 商户分类记忆（构建 #27）=====
+  // ===== 商户分类记忆=====
   // 用户把「星巴克」改过一次分类，以后同一商户的账单导入 / 截图识别 / 文字识别都自动套用，
   // 导入的账目会越用越准，不用每次手动调分类
   getMerchantCats(){return this._load('merchant',{})},
@@ -3733,14 +3739,14 @@ const App={
     if(key&&m[key])return m[key];
     return catByKeywords(note);
   },
-  // 分类与方向对齐（构建 #29）：收入记录只保留收入分类（IC 白名单）。
+  // 分类与方向对齐：收入记录只保留收入分类（IC 白名单）。
   // 分类是按备注关键词猜出来的，「三江学院南区食堂」这类收入截图会猜成餐饮，
   // 结果账单里出现"餐饮图标的收入"。只在新写入时规范化，不动历史数据。
   alignCat(type,cat){
     if(type==='income')return IC.indexOf(cat)>=0?cat:'';
     return cat||'';
   },
-  // ===== 快捷记账条（构建 #40）：紧贴「记一笔」的宽卡双列 =====
+  // ===== 快捷记账条：紧贴「记一笔」的宽卡双列 =====
   renderQuickStrip(){
     const box=document.getElementById('qsScroll');
     if(!box)return;
@@ -3914,7 +3920,7 @@ const App={
       if(view==='grid')return [];
       return ['insights','budget','poem','pie','calendar','trend','ranking','monthcompare'];
     }
-    // 一次性迁移：构建 #21 起碎银诗歌默认启用，老用户保存过的组件列表也补上它
+    // 一次性迁移：起碎银诗歌默认启用，老用户保存过的组件列表也补上它
     //（只迁移这一次，之后用户手动关掉不会再被打开）
     if(view==='list'&&!s._poemOn){
       if(!s[key].includes('poem'))s[key].splice(Math.min(1,s[key].length),0,'poem');
@@ -5037,7 +5043,7 @@ const App={
       '<input id="ssNote" placeholder="备注（可选）" class="m-inp">'+
       '<button class="btn-primary" id="btnImportScreenshot" onclick="App._confirmScreenshotImport()" style="display:none">确认导入</button></div>';
     this.showModal(html,'sheet');
-    // 打开面板只温 OCR（几 MB）；491MB 大模型等用户真选完图、进入解析阶段才加载（构建 #22）
+    // 打开面板只温 OCR（几 MB）；491MB 大模型等用户真选完图、进入解析阶段才加载
     try{this._aiWarm();}catch(e){}
   },
   _pickScreenshotImage(mode){
@@ -5117,7 +5123,7 @@ const App={
     const sp=state==='load'?'<span class="ai-spin"></span>':(state==='err'?'⚠️ ':'✅ ');
     el.innerHTML='<span>'+sp+' '+msg+'</span>';
   },
-  // ===== 本地规则预解析（构建 #23）=====
+  // ===== 本地规则预解析=====
   // 真实账单截图的字段有很强的结构特征（大字号金额、日期时间、「商品说明/收款方」、分类词），
   // 用规则就能稳定命中 —— 命中时完全不加载 491MB 语言模型，识别从「几十秒」降到「一秒内」。
   // 0.5B 小模型本来就不擅长「三江学院_南区食堂_餐费支出」这种中文分类映射，规则反而更准。
@@ -5151,7 +5157,7 @@ const App={
       const c=dm[1]+'-'+('0'+dm[2]).slice(-2)+'-'+('0'+dm[3]).slice(-2);
       if(/^\d{4}-\d{2}-\d{2}$/.test(c)&&c<=today&&c>='2000-01-01')date=c;
     }
-    // —— 收支类型（构建 #28）——：收款/退款到账算收入；支付/扣款算支出。
+    // —— 收支类型——：收款/退款到账算收入；支付/扣款算支出。
     // 旧版只靠分类反推方向，导致「微信收款到账」这类截图被记成支出
     let type='expense';
     const incomeRe=/(已收款|收款成功|收款到账|收款通知|到账通知|已入账|入账成功|退款成功|已退款|退回|红包(收款|入账)|收到.{0,6}(转账|红包|款项))/;
@@ -5176,7 +5182,7 @@ const App={
     const cat=this.catForNote(note)||catByKeywords(raw);
     if(!cat&&!note){
       // 文本含交易语义（钱确实动过）→ 金额已可信，分类留空让用户选，
-      // 也比为猜一个分类去跑 90 秒小模型划算（构建 #23）
+      // 也比为猜一个分类去跑 90 秒小模型划算
       const strong=/(支付|转账|付款|交易|收款|消费|扣款|订单)/.test(raw);
       if(strong)return {amount:Math.round(amt*100)/100,cat:'',date:date,note:'',type:type,time:time};
       return null;   // 金额之外的字段一点没提到 → 交 LLM
@@ -5194,7 +5200,7 @@ const App={
       this._aiStatus('OCR 识别图片文字…','load');
       const text=await this._aiRunOcr(mod,base64Data);
       if(!text)throw new Error('未识别到文字，请换一张清晰截图');
-      // 本地规则优先：字段齐全就直接出结果，不释放也不加载大模型（构建 #23）
+      // 本地规则优先：字段齐全就直接出结果，不释放也不加载大模型
       const rule=this._aiRuleParse(text);
       if(rule){
         this._aiStatus('本地规则解析完成 · 未调用大模型','');
@@ -5257,7 +5263,7 @@ const App={
       const type=p.type==='income'?'income':(IC.indexOf(p.cat)>=0?'income':'expense');
       const date=p.date||dstr(new Date());
       const note=p.note||'';
-      // 去重：同日期+同金额+同备注+同方向已存在 → 跳过，防止同一张截图重复导入（构建 #28）
+      // 去重：同日期+同金额+同备注+同方向已存在 → 跳过，防止同一张截图重复导入
       const dup=this.getRecords().some(r=>r.date===date&&r.type===type&&Math.abs(Number(r.amt)-Number(p.amount))<0.005&&(r.note||'')===note);
       if(dup){this.showToast('这笔已经在账本里了，已跳过');return;}
       const rec={id:'r_'+Date.now(),amt:p.amount,cat:this.alignCat(type,p.cat||''),date:date,
@@ -5358,7 +5364,7 @@ const App={
       const blob=await this._aiFetchModel(base+'llm/model.gguf',rep);
       await llm.loadModel([blob],{
         n_ctx:1024,
-        // 构建 #33：显式给定 batch，提升 prompt 摄入吞吐（0.5B / 1024 ctx 下 1~2 个 batch 处理完）
+        // 显式给定 batch，提升 prompt 摄入吞吐（0.5B / 1024 ctx 下 1~2 个 batch 处理完）
         n_batch:512,
         // 上限 4→6：小参数量模型吃线程，模拟器/新SoC（8核普遍）下首 token 更快；
         // 低端机 hardwareConcurrency 低时自动跟随，不强推
@@ -5389,7 +5395,7 @@ const App={
   },
   // 端侧 AI 轻量预热：只在用户主动打开「截图导入」面板时（意图已明确）温一下 OCR 引擎与
   // 原生模型释放（合计几 MB，不影响手感）。
-  // 【构建 #22】LLM（491MB）不再在这里加载——用户明确要求「不要一上来就启动大模型」，
+  // LLM（491MB）不再在这里加载——用户明确要求「不要一上来就启动大模型」，
   // 它只在真正需要推理时按需拉起：截图识别进入解析阶段、AI 对话、三师会诊。
   _aiWarm(){
     if(this._aiWarmP)return this._aiWarmP;
@@ -5405,7 +5411,7 @@ const App={
   },
   async _aiRunLlm(mod,text){
     await this._aiEnsureLlm();
-    // 分类项带上中文释义（构建 #23）：0.5B 小模型对纯英文代码的映射能力差，
+    // 分类项带上中文释义：0.5B 小模型对纯英文代码的映射能力差，
     // 「食堂/餐费 → 餐饮」这类线索直接写进 prompt 比让它自己推更可靠
     const sys='提取账单JSON，只输出JSON，不要解释。格式：{"amount":数字,"cat":"代码","note":"15字内","date":"YYYY-MM-DD或null"}。cat从这些里选：food餐饮(食堂/餐费/外卖/奶茶/咖啡)、transport交通、shopping购物、entertain娱乐、housing居住、medical医疗、edu教育、shower洗浴、salary工资、gift红包、invest理财、refund退款、other其它。';
     const resp=await this._aiLlm.createChatCompletion({
@@ -5465,10 +5471,10 @@ const App={
       }
     }
     if(recent)out+='最近：'+recent+'。';
-    // 压缩到 200 字：prompt 越短端侧小模型 prefill 越快（构建 #23，原 500 字在手机上要多花十几秒）
+    // 压缩到 200 字：prompt 越短端侧小模型 prefill 越快（原 500 字在手机上要多花十几秒）
     return out.slice(0,200);
   },
-  // ===== 本地秒答（构建 #23）=====
+  // ===== 本地秒答=====
   // 用户最高频的四类问题（花哪了 / 最多 / 预算还剩 / 怎么省）完全可以由账本直接算出来，
   // 结果确定、0 秒返回 —— 比让 0.5B 小模型跑 90 秒还答非所问强得多。实测真机就是这么翻车的。
   // 返回 null 表示不是高频问题，交给端侧模型自由问答。
@@ -5632,7 +5638,7 @@ const App={
     };
     let rafId=0;
     try{
-      // 1. 读取本月账本（构建 #23：491MB 模型加载下移到真正推理之前，秒答路径完全不碰它）
+      // 1. 读取本月账本（491MB 模型加载下移到真正推理之前，秒答路径完全不碰它）
       const st1=addStep('📖','读取本月账本');
       const ctx=this._aiChatSummary();
       endStep(st1,true,ctx.length+' 字摘要');
@@ -5640,7 +5646,7 @@ const App={
       const st2=addStep('🧩','构建离线上下文');
       const hist=this._aiChatHist.slice(-2);
       endStep(st2,true,hist.length+' 轮历史');
-      // 2.5 本地秒答：高频问题直接用账本算，0 秒返回（构建 #23）
+      // 2.5 本地秒答：高频问题直接用账本算，0 秒返回
       // 真机实测 0.5B 回答「我这个月钱花哪儿了」会复读问题、耗时 92s，这类问题规则答案更快更准
       const quick=this._aiQuickAnswer(q);
       if(quick){
@@ -5681,7 +5687,7 @@ const App={
         if(!rafId)rafId=requestAnimationFrame(flush);
       };
       // 小模型指令遵循很脆弱：账本放进 system（比塞在 user 里权重更高），并硬约束「不要反问」，
-      // 这是压住复读的关键；温度 0.7→0.25 防发散（构建 #23）
+      // 这是压住复读的关键；温度 0.7→0.25 防发散
       const messages=[{role:'system',content:'你在用户手机上离线运行。用户账本：'+ctx+'\n只依据上面的数字回答。中文，80字内，直接给结论和建议，不要反问用户，不要重复用户的问题。'}]
         .concat(hist.map(function(h){return {role:h.role,content:h.content};}))
         .concat([{role:'user',content:q}]);
@@ -5695,7 +5701,7 @@ const App={
         full=((resp&&resp.choices&&resp.choices[0]&&resp.choices[0].message&&resp.choices[0].message.content)||'').trim();
       }
       if(rafId){cancelAnimationFrame(rafId);rafId=0;}
-      // 复读兜底：小模型把问题反问回来时，用本地账本答案顶上去（构建 #23）
+      // 复读兜底：小模型把问题反问回来时，用本地账本答案顶上去
       if(this._aiLooksParrot(full,q)){
         full=this._aiQuickAnswer(q)||'账本我已经读到了，但端侧模型这次没答好。点下面的快捷问题试试，那些是直接按你的账本算出来的。';
       }
@@ -5787,7 +5793,7 @@ const App={
     let tick=0;
     try{
       const ctx=this._aiChatSummary();
-      // 构建 #28：账本一点没变时直接复用上次会诊结果（0 秒、不加载模型）。
+      // 账本一点没变时直接复用上次会诊结果（0 秒、不加载模型）。
       // 「再会诊一次」按钮传 force=true 强制重新分析。
       if(!force&&this._consultCache&&this._consultCache.ctx===ctx){
         this._aiConsultRestore();
@@ -5906,7 +5912,7 @@ const App={
       const secs=((Date.now()-t0)/1000).toFixed(1);
       if(note)note.textContent='端侧模型单实例，三位顾问依次会诊 · 账本数据未离开本机 · 总耗时 '+secs+'s';
       setSt('会诊完成 · 总耗时 '+secs+'s');
-      // 缓存本次结果：账本不变时再进会诊页直接 0 秒呈现（构建 #28）
+      // 缓存本次结果：账本不变时再进会诊页直接 0 秒呈现
       this._consultCache={ctx:ctx,results:results.slice(),lines:lines.slice(),at:new Date().toTimeString().slice(0,5)};
     }catch(e){
       const msg=(e&&e.message)?String(e.message):'未知错误';
@@ -5994,12 +6000,12 @@ const App={
     if(note)note.value=p.note||'';
     const d=document.getElementById('inputDate');
     if(d&&p.date){d.value=p.date;d.dispatchEvent(new Event('change'));}
-    // 识别到交易时间就一并回填（构建 #28），没识别到保持当前时间
+    // 识别到交易时间就一并回填，没识别到保持当前时间
     if(p.time){
       const t=document.getElementById('inputTime');
       if(t){t.value=p.time;this._timeManual=true;}
     }
-    // 分类与方向对齐（构建 #29）：收入态下选中一个支出分类会高亮失败且提交出
+    // 分类与方向对齐：收入态下选中一个支出分类会高亮失败且提交出
     // "餐饮图标的收入"，回填时先规范化（收入只留收入分类）
     this.selectCat(this.alignCat(type,p.cat));
   },
@@ -6027,6 +6033,7 @@ const App={
     this.renderBudgetLabel();
     this.renderSubsLabel();
     this.renderLoansLabel();
+    this.renderWishesLabel();
     // 碎银签状态
     const fl=document.getElementById('fortuneLabel');
     if(fl){
@@ -6034,7 +6041,7 @@ const App={
       const today=dstr(new Date());
       fl.textContent=s.fortuneDate===today?s.fortuneLevel:'未抽';
     }
-    // 跨平台账本 / 年度账单的右侧摘要（构建 #30）
+    // 跨平台账本 / 年度账单的右侧摘要
     const pl=document.getElementById('platLabel');
     if(pl){
       const st=this.platformStats();
@@ -6378,7 +6385,7 @@ const App={
     }
     c.innerHTML=goals.map(g=>{
       // 兼容旧快照/手工导入的目标：缺 current 或 target 时按 0 处理，
-      // 否则 toFixed 直接抛错，整块存储目标区会空白（构建 #42 加固）
+      // 否则 toFixed 直接抛错，整块存储目标区会空白（加固）
       const cur=Number(g.current)||0, tgt=Number(g.target)||0;
       const pct=tgt>0?Math.min((cur/tgt)*100,100):0;
       const remaining=tgt-cur;
@@ -6485,7 +6492,7 @@ const App={
     this.showToast(v>0?'预算已设置为 ¥'+v.toFixed(2):'预算已取消');
   },
 
-  // ===== 订阅管家（构建 #50）：会员/月租/话费这类固定扣款，到期一键入账 =====
+  // ===== 订阅管家：会员/月租/话费这类固定扣款，到期一键入账 =====
   getSubs(){return this._load('subs',[])},
   saveSubs(v){this._save('subs',v)},
   renderSubsLabel(){
@@ -6591,7 +6598,7 @@ const App={
     else if(this.curPage==='stats')this.renderStats();
   },
 
-  // ===== 借还记录（构建 #51）：室友 AA、借钱还钱的小账本 =====
+  // ===== 借还记录：室友 AA、借钱还钱的小账本 =====
   // 独立于主账本：借款不混进收支统计，还清与否单独标记；
   // 顶部汇总「待收回 / 待归还」，一目了然谁欠谁。
   getLoans(){return this._load('loans',[])},
@@ -6700,6 +6707,190 @@ const App={
     setTimeout(()=>this.showLoansModal(),250);
   },
 
+  // ===== AA 分账（v4.1）：聚餐/合租一键分摊 =====
+  // 只做「算清楚 + 记一笔」：总额 + 人数 + 附加费 → 每人应付；
+  // 垫付场景顺手生成一条借出，省去再手算一次。
+  showAAModal(){
+    const html='<h3>AA 分账</h3>'
+      +'<div class="qf-tip">填总额和人数，算清每人该付多少；垫付的话顺手生成借出记录，不用自己再算一遍。</div>'
+      +'<div class="qf-row"><label>总额</label><input id="aaTotal" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="App.aaCalc()"></div>'
+      +'<div class="qf-row"><label>人数</label><input id="aaPeople" type="number" inputmode="numeric" min="2" max="50" value="2" oninput="App.aaCalc()"></div>'
+      +'<div class="qf-row"><label>附加费</label><input id="aaExtra" type="number" inputmode="decimal" step="0.01" min="0" placeholder="服务费/打包费（可选）" oninput="App.aaCalc()"></div>'
+      +'<div class="qf-row"><label>备注</label><input id="aaNote" type="text" maxlength="16" placeholder="如：宿舍聚餐"></div>'
+      +'<div id="aaResult" style="background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:16px;padding:12px 14px;margin:4px 0 14px;font-size:13px;line-height:1.9"></div>'
+      +'<button class="btn-primary" onclick="App.aaSave(\'mine\')">只记我这份</button>'
+      +'<button class="btn-primary" style="background:var(--orange);margin-top:8px" onclick="App.aaSave(\'lend\')">我垫付了，记借出</button>';
+    this.showModal(html,'tall');
+    this.aaCalc();
+  },
+  aaCalc(){
+    const box=document.getElementById('aaResult');
+    if(!box)return;
+    const total=parseFloat(document.getElementById('aaTotal').value)||0;
+    const people=parseInt(document.getElementById('aaPeople').value,10)||0;
+    const extra=parseFloat(document.getElementById('aaExtra').value)||0;
+    if(!(total>0)||people<2){
+      box.innerHTML='<span style="color:var(--t3)">填入总额与人数（≥2），这里会算出每人应付</span>';
+      return;
+    }
+    const per=Math.round((total+extra)/people*100)/100;
+    const lendAmt=Math.round(per*(people-1)*100)/100;
+    box.innerHTML='<div style="display:flex;justify-content:space-between"><span style="color:var(--t2)">每人应付</span><b style="color:var(--p);font-size:17px">¥'+per.toFixed(2)+'</b></div>'
+      +'<div style="display:flex;justify-content:space-between"><span style="color:var(--t2)">我垫付时待收</span><span style="font-weight:600;color:var(--orange)">¥'+lendAmt.toFixed(2)+'</span></div>'
+      +'<div style="font-size:11px;color:var(--t3)">合计 ¥'+(total+extra).toFixed(2)+' ÷ '+people+' 人</div>';
+  },
+  aaSave(mode){
+    const total=parseFloat(document.getElementById('aaTotal').value)||0;
+    const people=parseInt(document.getElementById('aaPeople').value,10)||0;
+    const extra=parseFloat(document.getElementById('aaExtra').value)||0;
+    const noteEl=document.getElementById('aaNote');
+    const note=noteEl?noteEl.value.trim():'';
+    if(!(total>0)||people<2){this.showToast('请填写总额与人数');return}
+    const per=Math.round((total+extra)/people*100)/100;
+    const now=new Date();
+    const time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const records=this.getRecords();
+    records.push({id:'r_'+Date.now(),amt:per,cat:'',date:dstr(now),
+      note:'AA·'+(note||('聚餐 '+people+'人')),type:'expense',mood:null,time:time,ts:Date.now()});
+    let msg='已记我这份 ¥'+per.toFixed(2);
+    if(mode==='lend'){
+      const lendAmt=Math.round(per*(people-1)*100)/100;
+      const loans=this.getLoans();
+      loans.push({id:'loan_'+Date.now(),name:note||'AA 分账',amt:lendAmt,dir:'lend',
+        date:dstr(now),note:(people-1)+' 人分摊',settled:false,ts:Date.now()});
+      this.saveLoans(loans);
+      this.renderLoansLabel();
+      msg+='，另记借出 ¥'+lendAmt.toFixed(2);
+    }
+    records.sort(recSort);
+    this.saveRecords(records);
+    this.closeModal();
+    this.showToast(msg);
+    this.updateTodaySummary();
+    if(this.curPage==='bills')this.renderBills();
+    else if(this.curPage==='stats')this.renderStats();
+  },
+
+  // ===== 心愿冷静期（v4.1）：想买的先放一放，到期再决定 =====
+  // 把冲动消费变成一次可回看的决定：冷却期内不记账；
+  // 到期「还想要」直接入账，「不想要了」累计成「帮你省下」。
+  getWishes(){return this._load('wishes',[])},
+  saveWishes(v){this._save('wishes',v)},
+  _wishDaysLeft(w){
+    const p=String(w.date||'').split('-');
+    const added=new Date(+p[0],+p[1]-1,+p[2]);
+    if(isNaN(added.getTime()))return 0;   // 脏数据直接当作可决定，不让倒计时卡住
+    const now=new Date();now.setHours(0,0,0,0);
+    const passed=Math.round((now-added)/86400000);
+    return (w.cool||7)-passed;
+  },
+  renderWishesLabel(){
+    const el=document.getElementById('wishesLabel');
+    if(!el)return;
+    const ws=this.getWishes();
+    const saved=ws.filter(w=>w.status==='dropped').reduce((a,w)=>a+w.amt,0);
+    const waiting=ws.filter(w=>w.status==='waiting').length;
+    if(saved>0){el.textContent='已省 ¥'+saved.toFixed(0);return}
+    el.textContent=waiting>0?(waiting+' 件冷却中'):'';
+  },
+  showWishesModal(){
+    const ws=this.getWishes();
+    const waiting=ws.filter(w=>w.status==='waiting');
+    const ready=waiting.filter(w=>this._wishDaysLeft(w)<=0);
+    const cooling=waiting.filter(w=>this._wishDaysLeft(w)>0);
+    const saved=ws.filter(w=>w.status==='dropped').reduce((a,w)=>a+w.amt,0);
+    const row=(w,state)=>{
+      const left=this._wishDaysLeft(w);
+      const meta=state==='cool'
+        ?('冷却中 · 还有 '+left+' 天')
+         :(state==='ready'?'冷静期到了':(state==='bought'?'已买 · 已记入账本':'已放弃'));
+      const metaColor=state==='ready'?'var(--orange)':(state==='bought'?'var(--t3)':(state==='dropped'?'var(--green)':'var(--t2)'));
+      return '<div class="sub-row"'+(state==='dropped'?' style="opacity:.6"':'')+'><div class="sub-main">'
+        +'<div class="sub-name"'+(state==='dropped'?' style="text-decoration:line-through"':'')+'>'+this.escapeHtml(w.name)+'</div>'
+        +'<div class="sub-meta"><b style="color:var(--text)">¥'+w.amt.toFixed(2)+'</b> · <span style="color:'+metaColor+'">'+meta+'</span></div></div>'
+        +'<div class="sub-actions">'
+        +(state==='cool'||state==='ready'
+          ?'<button type="button" class="sub-btn solid" onclick="App.wishBuy(\''+w.id+'\')">还想要</button>'
+            +'<button type="button" class="sub-btn" onclick="App.wishDrop(\''+w.id+'\')">放弃</button>'
+          :'<button type="button" class="sub-btn" onclick="App.delWish(\''+w.id+'\')">删</button>')
+        +'</div></div>';
+    };
+    let rows='';
+    ready.forEach(w=>rows+=row(w,'ready'));
+    cooling.forEach(w=>rows+=row(w,'cool'));
+    ws.filter(w=>w.status==='bought').forEach(w=>rows+=row(w,'bought'));
+    ws.filter(w=>w.status==='dropped').forEach(w=>rows+=row(w,'dropped'));
+    const html='<h3>心愿冷静期</h3>'
+      +'<p style="font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 4px">想买的东西先记下来放一放。冷静期结束再决定，买就一键入账，不买就累计成「帮你省下」。</p>'
+      +(ws.length
+        ?'<div class="bak-sub" style="margin:6px 0 2px">待决定 '+waiting.length+' 件'+(saved>0?' · 已帮你省下 ¥'+saved.toFixed(2):'')+'</div>'+rows
+        :'<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有心愿，下次想剁手时先放进来</p>')
+      +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showWishForm()">＋ 加一个心愿</button>';
+    this.showModal(html,'tall');
+  },
+  showWishForm(){
+    const html='<h3>加一个心愿</h3>'
+      +'<div class="qf-tip">先别急着下单，放几天再看。冷静期内它不会进账本。</div>'
+      +'<div class="qf-row"><label>想要</label><input id="wishName" type="text" maxlength="16" placeholder="如：机械键盘"></div>'
+      +'<div class="qf-row"><label>金额</label><input id="wishAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"></div>'
+      +'<div class="qf-row"><label>冷静期</label><select id="wishCool"><option value="3">3 天</option><option value="7" selected>7 天</option><option value="14">14 天</option><option value="30">30 天</option></select></div>'
+      +'<button class="btn-primary" onclick="App.saveWish()">放进去冷却</button>';
+    this.showModal(html);
+  },
+  saveWish(){
+    const nameEl=document.getElementById('wishName'),amtEl=document.getElementById('wishAmt'),coolEl=document.getElementById('wishCool');
+    const name=nameEl?nameEl.value.trim():'';
+    const amt=amtEl?parseFloat(amtEl.value):NaN;
+    const cool=coolEl?parseInt(coolEl.value,10):7;
+    if(!name){this.showToast('想买什么先写上');return}
+    if(!(amt>0)){this.showToast('请输入有效金额');return}
+    const ws=this.getWishes();
+    if(ws.filter(w=>w.status==='waiting').length>=30){this.showToast('冷却中的心愿最多 30 个');return}
+    ws.push({id:'wish_'+Date.now(),name:name,amt:Math.round(amt*100)/100,date:dstr(new Date()),cool:cool,status:'waiting',ts:Date.now()});
+    this.saveWishes(ws);
+    this.renderWishesLabel();
+    this.closeModal();
+    this.showToast('已放进冷静期，'+cool+' 天后再来看');
+    setTimeout(()=>this.showWishesModal(),250);
+  },
+  wishBuy(id){
+    const ws=this.getWishes();
+    const w=ws.find(x=>x.id===id);
+    if(!w)return;
+    const now=new Date();
+    const records=this.getRecords();
+    records.push({id:'r_'+Date.now(),amt:w.amt,cat:catByKeywords(w.name)||'',date:dstr(now),
+      note:'心愿·'+w.name,type:'expense',mood:null,
+      time:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),ts:Date.now()});
+    records.sort(recSort);
+    this.saveRecords(records);
+    w.status='bought';this.saveWishes(ws);
+    this.renderWishesLabel();
+    this.closeModal();
+    this.showToast('已记「心愿·'+w.name+'」¥'+w.amt.toFixed(2));
+    this.updateTodaySummary();
+    if(this.curPage==='bills')this.renderBills();
+    else if(this.curPage==='stats')this.renderStats();
+  },
+  wishDrop(id){
+    const ws=this.getWishes();
+    const w=ws.find(x=>x.id===id);
+    if(!w)return;
+    w.status='dropped';this.saveWishes(ws);
+    this.renderWishesLabel();
+    const saved=ws.filter(x=>x.status==='dropped').reduce((a,x)=>a+x.amt,0);
+    this.closeModal();
+    this.showToast('放弃了，累计省下 ¥'+saved.toFixed(2));
+    setTimeout(()=>this.showWishesModal(),250);
+  },
+  delWish(id){
+    this.saveWishes(this.getWishes().filter(x=>x.id!==id));
+    this.renderWishesLabel();
+    this.closeModal();
+    this.showToast('已删除');
+    setTimeout(()=>this.showWishesModal(),250);
+  },
+
   // ===== Share & Export =====
   showShareAndExport(){
     const html='<h3>分享、报表与导出</h3>'+
@@ -6722,7 +6913,7 @@ const App={
       '<button class="btn-primary" style="background:var(--t2)" onclick="App._clipboardImport()">📋 剪贴板识别（复制支付通知即记）</button></div>';
     this.showModal(html);
   },
-  // ===== 跨平台账本（构建 #30）=====
+  // ===== 跨平台账本=====
   // 有一种看法是「这类功能只能银行/支付工具做」。但微信只看得见微信流水、支付宝只看得见支付宝流水，
   // 银行只看得见银行卡进出——没有任何一家能把你在各平台花掉的钱合成一本账，也不会把数据交给对方。
   // 「这个月到底一共花了多少」这件事，只能由一个第三方在本机汇总。这就是碎银记存在的理由。
@@ -6780,7 +6971,7 @@ const App={
       +'<button class="btn-primary" style="margin-top:12px;background:var(--t2)" onclick="App.closeModal()">知道了</button>';
     this.showModal(html,'sheet');
   },
-  // ===== 年度账单（构建 #30）：跨平台合成，支付工具给不了 =====
+  // ===== 年度账单：跨平台合成，支付工具给不了 =====
   showAnnualReport(){
     const y=new Date().getFullYear();
     const recs=this.getRecords().filter(r=>r.date&&String(r.date).indexOf(y+'-')===0);
@@ -6838,7 +7029,7 @@ const App={
     this.showModal(html,'sheet');
   },
   // 通用复制：APK 内页面跑在 http 本地源（非安全上下文），navigator.clipboard 不可用，
-  // 必须回退 textarea + execCommand，否则「复制」在真机上永远失败（构建 #30 修）
+  // 必须回退 textarea + execCommand，否则「复制」在真机上永远失败（修）
   copyText(text,okMsg){
     const done=()=>this.showToast(okMsg||'已复制');
     try{
@@ -7203,7 +7394,7 @@ const App={
     if(this.curPage==='bills')this.renderBills();
     else if(this.curPage==='stats')this.renderStats();
   },
-  // ===== 微信 / 支付宝官方账单导入（构建 #26）=====
+  // ===== 微信 / 支付宝官方账单导入=====
   // 老师评语：微信支付后不可能再手动录一遍。本功能直接读官方导出的账单文件，
   // 一键把整月/整年支付记录搬进账本；全程本地解析，不上传任何数据。
   showBillImport(){
@@ -7322,7 +7513,7 @@ const App={
       const status=cStatus>=0?String(raw[cStatus]||'').trim():'';
       // 未成功交易（关闭/失败/待付款）一律跳过
       if(status&&/关闭|失败|未付款|等待付款/.test(status)){skipped++;continue;}
-      // 「已全额退款」方向区分（构建 #29，修漏记）：
+      // 「已全额退款」方向区分（修漏记）：
       //   支出 + 已全额退款 → 跳过（钱已退回，不该算成支出）
       //   收入 + 已全额退款 → 保留（这正是退款入账的钱，旧逻辑把它一起跳过了）
       if(!income&&status&&/全额退款/.test(status)){skipped++;continue;}
@@ -7353,12 +7544,12 @@ const App={
       recs.push({
         amt:Math.round(amt*100)/100,
         type:income?'income':'expense',
-        // 收入只保留收入分类（构建 #29）：关键词可能把收入猜成餐饮等支出分类
+        // 收入只保留收入分类：关键词可能把收入猜成餐饮等支出分类
         cat:this.alignCat(income?'income':'expense',guessed),
         date:date,
         time:tm?tm[1]:'',
         note:note,
-        // 来源平台（构建 #30）：跨平台账本据此区分钱是从微信还是支付宝出去的。
+        // 来源平台：跨平台账本据此区分钱是从微信还是支付宝出去的。
         // 这正是支付工具做不到的地方——它们各自只看得见自己的流水
         plat:(kind==='wechat'?'wechat':(kind==='alipay'?'alipay':'')),
         ref:cRef>=0?String(raw[cRef]||'').trim():''
@@ -7422,7 +7613,7 @@ const App={
     this.updateBudgetReminder();
   },
 
-  // ===== 剪贴板识别（构建 #26）：复制支付通知 → 打开即记账 =====
+  // ===== 剪贴板识别：复制支付通知 → 打开即记账 =====
   // APK 内走原生桥读剪贴板（http 源不是安全上下文，navigator.clipboard 不可用）；
   // 浏览器里回退标准 Clipboard API
   async _readClipboardText(){
@@ -7502,7 +7693,7 @@ const App={
       '<button class="btn-primary" style="margin-top:10px;display:none" id="btnImportAll" onclick="App.confirmTextImport()">一键导入</button>';
     this.showModal(html,'sheet');
   },
-  // 支付凭证解析（构建 #26）：微信/支付宝的「支付成功」通知是多行文本，
+  // 支付凭证解析：微信/支付宝的「支付成功」通知是多行文本，
   // 按行拆会把金额、商户拆散，所以整段当一个凭证解析
   _parseReceiptText(text){
     const t=String(text||'').replace(/\r/g,'\n');
@@ -7981,7 +8172,7 @@ const App={
     this.showModal(html,'sheet');
   },
 
-  // ===== AI 中枢（构建 #46）=====
+  // ===== AI 中枢=====
   // 悬浮球点开的这一屏，把端侧 AI 能力集中成一个入口：
   // 理财报告 / 三师会诊 / 对话追问属于"AI 生成"，拍照 / 文字 / 账单属于"AI 识别"。
   // 全部在本机完成，不发起任何网络请求。
@@ -8060,7 +8251,7 @@ const App={
     }finally{this._aiWarming=false}
   },
 
-  // ===== AI 悬浮球拖拽（构建 #46）=====
+  // ===== AI 悬浮球拖拽=====
   // 按住拖动、松手贴边吸附并半隐藏（露 38%）；点隐藏的半边→先弹出完整球体再打开中枢；
   // 拖动中实时跟手（left/top 零过渡），位置存 settings.orb，横竖屏切换自动回夹。
   _orbInit(){
@@ -8396,7 +8587,7 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
 </script>
 <script>
 /* ══════════════════════════════════════════════════════════════════════════
-   液态玻璃 v3 —— 真·SDF 透镜折射（构建 #37）
+   液态玻璃 v3 —— 真·SDF 透镜折射
    ──────────────────────────────────────────────────────────────────────────
    和「毛玻璃」的区别：毛玻璃只是把背景模糊；这里是把背景像素当作纹理重新采样，
    按元素自身的超椭圆 SDF（有符号距离场）把边缘像素沿法线方向推挤，等价于一块
@@ -8441,7 +8632,7 @@ document.addEventListener('DOMContentLoaded',()=>App.init());
     {sel:'.bottom-nav', bf:'blur(4px) saturate(135%)'},
     {sel:'.modal',      bf:'blur(10px) saturate(126%)', wait:1},
     {sel:'.toast',      bf:'blur(8px) saturate(130%)',  wait:1},
-    /* 构建 #47：AI 悬浮球也走同一套 SDF——56px 圆形小面积，真实透镜折射开销极低；
+    /* AI 悬浮球也走同一套 SDF——56px 圆形小面积，真实透镜折射开销极低；
        n:2 表示用正圆 SDF（默认 3.2 是给 Dock/弹层的超椭圆） */
     {sel:'.ai-orb',     bf:'blur(3px) saturate(178%)',  n:2}
   ];

@@ -63,7 +63,7 @@
 
 ## 四、产品证据（打开应用即可复现）
 
-### 1. 跨平台账本（构建 #30 新增）
+### 1. 跨平台账本
 
 我的 → **跨平台账本**，把微信账单与支付宝账单分别导入后，一屏看到：
 
@@ -73,7 +73,7 @@
 
 对应代码：`platformStats()` / `showPlatformLedger()`，记录新增 `plat` 字段标记来源，纯本地计算。
 
-### 2. 年度账单（构建 #30 新增）
+### 2. 年度账单
 
 我的 → **年度账单**，一键生成本年账单：支出/收入/结余、记账天数、日均、Top3 分类、常去商户、最大一笔、最费钱的月份、**平台构成**，并可复制全文分享。
 
@@ -126,4 +126,4 @@
 
 ---
 
-*本文档随 v3.0 构建 #32 更新，配套功能代码在 `index.html` 的 `platformStats` / `showPlatformLedger` / `showAnnualReport`。*
+*本文档随 v3.0  更新，配套功能代码在 `index.html` 的 `platformStats` / `showPlatformLedger` / `showAnnualReport`。*

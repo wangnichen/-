@@ -1,6 +1,6 @@
 # 碎银记 · 作品说明书
 
-> 作品版本：v4.1（国赛参赛版）　|　形式：Android APK + 单文件网页版　|　开源：github.com/wangnichen/sui-yin-ji
+> 作品版本：v4.0（国赛参赛版）　|　形式：Android APK + 单文件网页版　|　开源：github.com/wangnichen/sui-yin-ji
 
 ## 一、作品背景
 

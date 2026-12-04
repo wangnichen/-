@@ -1,6 +1,6 @@
 # 碎银记
 
-**v4.1 国赛参赛版** · 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
+**v4.0 国赛参赛版** · 一款纯本地运行的记账应用：零账号、零云端、零框架依赖，账目数据永不离开你的设备。
 内置端侧离线 AI——拍小票自动记账、自然语言对话记账、AI 理财报告，推理全程不发出任何网络请求。
 
 > **作者**：三江学院 · 计算机科学与技术 · 大一在读。一个人写、一个人维护，数据只存在你的设备里。
@@ -33,6 +33,7 @@
 - **借还记录**：室友 AA、朋友借钱的独立小账本，借出/借入分开记、按天汇总「待收回 / 待归还」，还清一键结清，与日常收支互不混淆
 - **AA 分账**：输入总额、人数、附加费，实时算出每人应付；「只记我这份」直接入账，「我垫付了」顺手生成借出记录——聚餐、合租、拼单不用再手算
 - **心愿冷静期**：想买的东西先放进冷却期（3/7/14/30 天），到期再决定——「还想要」一键记支出，「不想要了」累计成「帮你省下 ¥X」，把冲动消费变成可回看的决定
+- **技巧提示轮播**：记账页支出/收入与时钟之间一条窄提示，18 条功能入口小贴士，4.6 秒自动切换、点击立换；擦除/左右滑/上下滑/缩放/3D 翻页五种动画轮换，离开页面自动暂停
 - **连续记账打卡**：碎银时钟实时显示「🔥连续 N 天」，数据不变不重算（与今日支出同键缓存）
 - **月度战报**：AI 报告一键生成 600×900 分享卡，含收支、结余、支出 TOP3、最该做的一件事与最大一笔，可保存 PNG 分享
 - **统计可视化**：饼图、趋势、分类排行、时光轴、星图、万花筒、月度 AI 报告、记账人格测试
@@ -54,12 +55,12 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | [Release v4.1 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.1) `SuiYinJi_v4.1.apk` | versionCode 52，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 52，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
 | 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
-| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十一个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
+| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十二个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
 | 性能与适配 | [`docs/performance.md`](docs/performance.md) | 适配断点、性能预算、降级策略与实测数据 |
 | 演示脚本 | [`docs/05-script.md`](docs/05-script.md) | 5 分钟解说词（3 分钟功能 + 2 分钟 AI 协同），字幕见 [`demo/subtitle.srt`](demo/subtitle.srt) |
 | 截图 | [`screenshots/`](screenshots/) | 十二张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还 / AA 分账 / 心愿冷静期 / 订阅管家 / 战报） |
@@ -100,24 +101,24 @@ adb install suiyinji.apk
 
 ### 方式三：直接用发布包（无需构建）
 
-不想装 JDK / Android SDK 的话，[Release v4.1](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.1) 已提供构建好的产物：
+不想装 JDK / Android SDK 的话，[Release v4.0](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) 已提供构建好的产物：
 
 ```bash
 # 1. 下载（浏览器打开亦可）
-curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.1/SuiYinJi_v4.1.apk
+curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0-national/SuiYinJi_v4.0.apk
 
 # 2. 校验签名与版本号
-apksigner verify --print-certs SuiYinJi_v4.1.apk
-aapt2 dump badging SuiYinJi_v4.1.apk | head -2      # 应显示 versionCode='52'
+apksigner verify --print-certs SuiYinJi_v4.0.apk
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='52'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
-unzip -p SuiYinJi_v4.1.apk assets/index.html | md5sum
+unzip -p SuiYinJi_v4.0.apk assets/index.html | md5sum
 md5sum index.html                                  # 两行应完全一致
 ```
 
-网页版同理：直接打开 Release 里的 `SuiYinJi_v4.1_web.html`，或解压 `SuiYinJi_v4.1_release.zip` 按目录取用（`apk/`、`web/`、`docs/`、`screenshots/`、`demo/`、`source/`）。
+网页版同理：直接打开 Release 里的 `SuiYinJi_v4.0_web.html`，或解压 `SuiYinJi_v4.0_release.zip` 按目录取用（`apk/`、`web/`、`docs/`、`screenshots/`、`demo/`、`source/`）。
 
-> **从 v3.6 升级注意**：v4.0 起使用全新构建签名（旧 keystore 已不可用），与 v3.6 的签名不同。Android 不允许签名变化的覆盖安装，请先卸载旧版再安装 v4.1。账本数据存在应用私有目录，卸载会一并删除，请在卸载前于「我的 → 数据备份与恢复」导出备份或复制账本 JSON，装好新版后再导入。
+> **从 v3.6 升级注意**：v4.0 起使用全新构建签名（旧 keystore 已不可用），与 v3.6 的签名不同。Android 不允许签名变化的覆盖安装，请先卸载旧版再安装 v4.0。账本数据存在应用私有目录，卸载会一并删除，请在卸载前于「我的 → 数据备份与恢复」导出备份或复制账本 JSON，装好新版后再导入。
 
 ### 常见问题（构建踩坑）
 
@@ -211,12 +212,12 @@ OCR / LLM 模型文件体积较大，不入 git 仓库（.gitignore 已排除）
 
 ## 版本历史
 
-版本号即里程碑：**v4.1 国赛参赛版**、**v4.0 省赛参赛版**，更早的版本按 vX.Y 排列。
+版本号即里程碑：**v4.0 国赛参赛版**、**v4.0 省赛参赛版**，更早的版本按 vX.Y 排列。
 
 | 版本 | 阶段 | 主题 |
 | --- | --- | --- |
-| [v4.1](CHANGELOG.md#v4-1) | 国赛参赛版 | 心愿冷静期、AA 分账、借还记录、连续记账打卡、悬浮球滚动让路（当前发布） |
-| [v4.0](CHANGELOG.md#v4-0) | 省赛参赛版 | AI 悬浮球与 AI 中枢、液态玻璃、参赛材料体系、订阅管家、月度战报 |
+| [v4.0（国赛）](CHANGELOG.md#v4-0-g) | 国赛参赛版 | 心愿冷静期、AA 分账、借还记录、连续记账打卡、悬浮球滚动让路（当前发布） |
+| [v4.0（省赛）](CHANGELOG.md#v4-0-s) | 省赛参赛版 | AI 悬浮球与 AI 中枢、液态玻璃、参赛材料体系、订阅管家、月度战报 |
 | [v3.6](CHANGELOG.md#v3-6) | AI 中枢 | AI 悬浮球 + 液态玻璃 AI 中枢、AI 能力一屏直达 |
 | [v3.5](CHANGELOG.md#v3-5) | 视觉体系 | 液态玻璃 v5/v6、大圆角体系、桌面悬浮屏、顶栏北京时间到秒 |
 | [v3.0](CHANGELOG.md#v3-0) | 稳定基线 | 预算管家、本地自动快照、端侧 AI 按需加载、账单 CSV 导入 |

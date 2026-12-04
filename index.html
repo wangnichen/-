@@ -1157,6 +1157,42 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 .coin-clock-coin{position:absolute;right:-2px;top:-2px;font-size:12px;animation:coinFloat 2s ease-in-out infinite}
 @keyframes coinFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .coin-clock-poem{position:absolute;right:14px;top:50%;transform:translateY(-50%);max-width:46%;text-align:right;font-size:13px;line-height:1.7;color:var(--p2);font-family:"STKaiti","KaiTi",serif;opacity:.95;pointer-events:none;letter-spacing:.3px;white-space:pre-line;text-wrap:balance}
+/* ===== 技巧提示轮播条（v4.0）
+   形态与碎银时钟统一：同底色/同描边/同 24px 圆角/同一套液态玻璃光学层，
+   只是更矮——一句话高度，不抢时钟和输入框的视觉重心。
+   点击切换；双层文本做进出场动画（擦除/左右滑/上下滑/缩放/3D 翻页轮换）。 */
+.tip-ticker{display:flex;align-items:center;gap:9px;padding:8px 13px;min-height:38px;margin-bottom:12px;
+  background:var(--card);border:1px solid var(--border);border-radius:24px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:transform .16s var(--spring-bounce),box-shadow .2s}
+.tip-ticker:active{transform:scale(.985)}
+.tip-ticker:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.tip-badge{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;background:linear-gradient(135deg,rgba(98,89,214,.18),rgba(139,123,232,.18));
+  border:1px solid rgba(98,89,214,.18);position:relative;z-index:2}
+.tip-viewport{position:relative;flex:1;min-width:0;height:20px;overflow:hidden;z-index:1;perspective:240px}
+.tip-line{position:absolute;left:0;right:0;top:0;height:20px;line-height:20px;font-size:12.5px;color:var(--t2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:transform,opacity,clip-path;backface-visibility:hidden}
+.tip-line b{color:var(--p);font-weight:600}
+.tip-arrow{font-size:14px;color:var(--t3);flex-shrink:0;position:relative;z-index:2;transition:transform .2s}
+.tip-ticker:active .tip-arrow{transform:translateX(2px)}
+body.lg .tip-ticker{background:var(--glass-bg);border-color:var(--glass-border);
+  backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-shadow),var(--glass-inset-top)}
+body.dk.lg .tip-ticker{box-shadow:var(--glass-shadow),inset 0 1px 0 rgba(255,255,255,.07)}
+body.dk .tip-badge{background:linear-gradient(135deg,rgba(139,132,240,.24),rgba(169,155,245,.20));border-color:rgba(160,152,240,.26)}
+/* 五种进出场：擦除 / 左右滑 / 上下滑 / 缩放模糊 / 3D 翻页（参考 PPT 切换） */
+@keyframes tipWipeIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes tipWipeOut{from{opacity:1}to{opacity:0}}
+@keyframes tipSlideInR{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes tipSlideOutL{from{transform:translateX(0);opacity:1}to{transform:translateX(-30px);opacity:0}}
+@keyframes tipRiseIn{from{transform:translateY(17px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes tipRiseOut{from{transform:translateY(0);opacity:1}to{transform:translateY(-17px);opacity:0}}
+@keyframes tipZoomIn{from{transform:scale(.84);opacity:0;filter:blur(2px)}to{transform:scale(1);opacity:1;filter:blur(0)}}
+@keyframes tipZoomOut{from{transform:scale(1);opacity:1;filter:blur(0)}to{transform:scale(1.12);opacity:0;filter:blur(2px)}}
+@keyframes tipFlipIn{from{transform:rotateX(-80deg);opacity:0}to{transform:rotateX(0);opacity:1}}
+@keyframes tipFlipOut{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.tip-line{animation-duration:1ms!important}}
 /* 碎银诗歌深色卡（网格视图恢复原深色背景） */
 
 /* ══════════════════════════════════════════════════════════════
@@ -1519,6 +1555,15 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
         <button class="expense active" onclick="App.setType('expense')">支出</button>
         <button class="income" onclick="App.setType('income')">收入</button>
       </div>
+      <!-- 技巧提示轮播条：点一下换下一条，过几秒自动换 -->
+      <div class="tip-ticker" id="tipTicker" role="button" tabindex="0" aria-label="功能小技巧，点击切换下一条">
+        <span class="tip-badge">✦</span>
+        <div class="tip-viewport">
+          <div class="tip-line" id="tipLineA"></div>
+          <div class="tip-line" id="tipLineB" style="opacity:0"></div>
+        </div>
+        <span class="tip-arrow">›</span>
+      </div>
       <!-- 碎银时钟：实时时钟 + 日期 + 诗句 + 本地时间 -->
       <div class="coin-clock">
         <div class="coin-clock-face">
@@ -1763,7 +1808,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
       <div class="author-card">
         <div class="author-name">🎓 三江学院 · 计算机科学与技术</div>
         <div class="author-bio" style="line-height:1.7;color:var(--t2)">大一在读 · 用 Trae + DeepSeek 打磨的纯本地记账工具<br>数据只存在你的设备里，卸载即清空。</div>
-        <div class="author-ver">碎银记 v4.1</div>
+        <div class="author-ver">碎银记 v4.0</div>
       </div>
     </div>
   </div>
@@ -2198,6 +2243,8 @@ const App={
     this.updateDateTime();
     var self=this;
     self._dtTimer=setInterval(function(){self.updateDateTime()},1000);
+    // 技巧提示轮播（记账页：支出/收入与时钟之间）
+    this.initFeatureTips();
     // 我的页/成就页不在首屏：用空闲时间渲染（4 页并存的 DOM 交给浏览器找空档），
     // 不支持 requestIdleCallback 的旧内核回退 300ms 定时
     const idle=window.requestIdleCallback?function(fn){requestIdleCallback(fn,{timeout:1200})}:function(fn){setTimeout(fn,300)};
@@ -2212,7 +2259,7 @@ const App={
 
   // ===== Welcome Announcement =====
   _showWelcome(){
-    const ver='4.1';
+    const ver='4.0.1';
     const s=this.getSettings();
     if(s.welcomeVer===ver)return;
     setTimeout(()=>{
@@ -2246,10 +2293,11 @@ const App={
         '</div></div>'+
 
         '<div style="background:linear-gradient(135deg,rgba(98,89,214,.1),rgba(139,128,230,.1));border-radius:12px;padding:8px 12px;margin-bottom:8px;border:1px solid rgba(98,89,214,.15)">'+
-        '<div style="font-weight:700;color:var(--p);font-size:12.5px;margin-bottom:4px">🆕 v4.1 国赛参赛版</div>'+
+        '<div style="font-weight:700;color:var(--p);font-size:12.5px;margin-bottom:4px">🆕 v4.0 国赛参赛版</div>'+
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
         '<div>⏳ 心愿冷静期</div><div>🧮 AA 分账</div>'+
         '<div>🤝 借还记录</div><div>🔥 连续打卡</div>'+
+        '<div>💡 技巧提示</div><div>🧊 液态玻璃</div>'+
         '</div></div>'+
 
         '<div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.6;padding:0">'+
@@ -2284,6 +2332,9 @@ const App={
         window.__lgVisBound=1;
         document.addEventListener('visibilitychange',function(){
           document.body.classList.toggle('doc-hidden',document.hidden);
+          // 回前台且停在记账页时恢复技巧轮播；切后台时停掉，不留后台定时器
+          if(document.hidden){App._featureTipStop();}
+          else if(App.curPage==='record'){App._featureTipStart();}
         },{passive:true});
       }
     }catch(e){/* 探测失败则保持降级态，不影响布局 */}
@@ -2408,6 +2459,8 @@ const App={
       if(this._trendAnim){cancelAnimationFrame(this._trendAnim);this._trendAnim=null;}
     }
     this.curPage=page;
+    // 技巧轮播只在记账页运行：离开即停，回来重新计时（避免后台空转）
+    if(page==='record')this._featureTipStart();else this._featureTipStop();
     // 水平偏移切换页面（4 页，每页 25%）— 先启动动画，再延迟渲染
     const idx=this.PAGE_ORDER.indexOf(page);
     const pagesEl=document.getElementById('pages');
@@ -2973,6 +3026,84 @@ const App={
         cc.poem.textContent=poems[idx%poems.length];
       }
     }
+  },
+
+  // ===== 技巧提示轮播（记账页）=====
+  // 双层文本交替：旧层播退出动画、新层播进入动画，动画结束交换角色。
+  // 五种效果轮换（擦除 / 左右滑 / 上下滑 / 缩放 / 3D 翻页），手动点击与自动切换共用。
+  // 门控：离开记账页、页面隐藏、弹窗打开时都不切换；只保留一个定时器，避免叠加。
+  FEATURE_TIPS:[
+    '💡 点一下这条，就能看下一条',
+    '🤝 借钱、AA 去「我的 → 借还记录」',
+    '🧮 聚餐分账：「我的 → AA 分账」',
+    '⏳ 想剁手先放「心愿冷静期」几天',
+    '🔁 会员月租用「订阅管家」一键记账',
+    '📊 统计页右上可切「列表 / 组件」',
+    '🔍 账单页顶部可搜备注和金额',
+    '⚡ 快捷记账条：常买的东西点一下',
+    '🎯 设个月度预算，算出今天还能花多少',
+    '🛡️ 数据备份每天自动留快照，误删可回滚',
+    '📮 时间胶囊：写给未来的自己',
+    '📤 年度账单和战报在「分享与导出」',
+    '💎 悬浮球可拖动、贴边隐藏，点开是 AI',
+    '📷 顶栏「拍照识别」，本地 OCR 不出设备',
+    '🧾 微信 / 支付宝账单可一键导入',
+    '🏆 连续记账会在时钟下显示天数',
+    '🌙 右上角月亮一键切深色',
+    '📅 年度账单能看最费钱的月份'
+  ],
+  _fi:0,_fiTimer:null,_fiBusy:false,_fiFx:0,_fiFront:null,_fiBack:null,
+  initFeatureTips(){
+    const box=document.getElementById('tipTicker');
+    if(!box||box._ftBound)return;
+    box._ftBound=true;
+    this._fiA=document.getElementById('tipLineA');
+    this._fiB=document.getElementById('tipLineB');
+    if(!this._fiA||!this._fiB)return;
+    this._fiFront=this._fiA;this._fiBack=this._fiB;
+    this._fiA.textContent=this.FEATURE_TIPS[0];
+    box.addEventListener('click',()=>this.featureTipNext(true));
+    box.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){e.preventDefault();this.featureTipNext(true);}
+    });
+    this._featureTipStart();
+  },
+  _featureTipStart(){
+    this._featureTipStop();
+    if(document.hidden)return;
+    const self=this;
+    this._fiTimer=setInterval(function(){
+      // 页面隐藏、已切走、弹窗遮住时不切：动画在看不见的地方跑只是白耗电
+      if(document.hidden||self.curPage!=='record')return;
+      if(document.body.classList.contains('modal-open'))return;
+      self.featureTipNext(false);
+    },4600);
+  },
+  _featureTipStop(){
+    if(this._fiTimer){clearInterval(this._fiTimer);this._fiTimer=null;}
+  },
+  featureTipNext(manual){
+    if(this._fiBusy)return;
+    const A=this._fiFront,B=this._fiBack;
+    if(!A||!B)return;
+    if(manual){this._featureTipStart();this.haptic('light');}
+    this._fi=(this._fi+1)%this.FEATURE_TIPS.length;
+    B.textContent=this.FEATURE_TIPS[this._fi];
+    B.style.opacity='1';
+    const FX=[['tipWipeIn','tipWipeOut'],['tipSlideInR','tipSlideOutL'],
+      ['tipRiseIn','tipRiseOut'],['tipZoomIn','tipZoomOut'],['tipFlipIn','tipFlipOut']];
+    const fx=FX[this._fiFx%FX.length];this._fiFx++;
+    const dur=340,ease='cubic-bezier(.22,.8,.3,1)';
+    this._fiBusy=true;
+    B.style.zIndex='2';A.style.zIndex='1';
+    B.style.animation=fx[0]+' '+dur+'ms '+ease+' both';
+    A.style.animation=fx[1]+' '+dur+'ms '+ease+' both';
+    const self=this;
+    setTimeout(function(){
+      A.style.animation='';A.style.opacity='0';A.style.zIndex='1';
+      B.style.animation='';B.style.opacity='1';B.style.zIndex='1';
+      self._fiFront=B;self._fiBack=A;self._fiBusy=false;
+    },dur+30);
   },
 
   // ===== Backfill Detection =====
@@ -6707,7 +6838,7 @@ const App={
     setTimeout(()=>this.showLoansModal(),250);
   },
 
-  // ===== AA 分账（v4.1）：聚餐/合租一键分摊 =====
+  // ===== AA 分账：聚餐/合租一键分摊 =====
   // 只做「算清楚 + 记一笔」：总额 + 人数 + 附加费 → 每人应付；
   // 垫付场景顺手生成一条借出，省去再手算一次。
   showAAModal(){
@@ -6771,7 +6902,7 @@ const App={
     else if(this.curPage==='stats')this.renderStats();
   },
 
-  // ===== 心愿冷静期（v4.1）：想买的先放一放，到期再决定 =====
+  // ===== 心愿冷静期：想买的先放一放，到期再决定 =====
   // 把冲动消费变成一次可回看的决定：冷却期内不记账；
   // 到期「还想要」直接入账，「不想要了」累计成「帮你省下」。
   getWishes(){return this._load('wishes',[])},

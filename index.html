@@ -3829,7 +3829,7 @@ const App={
         // 备注放到主标题行（分类名右侧），时间/心情留在副行：
         // 副行宽度固定且被时间徽标占去一半，备注放那里只能频繁截断
         const head=hasCat
-          ?'<div class="bill-cat">'+cat.n+(noteTxt?'<span class="bill-note">'+noteTxt+'</span>':'')+'</div>'
+          ?'<div class="bill-cat">'+this.escapeHtml(cat.n)+(noteTxt?'<span class="bill-note">'+noteTxt+'</span>':'')+'</div>'
           :(noteTxt?'<div class="bill-cat">'+noteTxt+'</div>':'');
         return '<div class="bill-item" style="'+animStyle+'" onclick="App.enterEditById(\''+r.id+'\')">'+
           (hasCat?'<div class="bill-emoji" style="background:'+cat.bg+'">'+cat.i+'</div>':'')+
@@ -3962,7 +3962,7 @@ const App={
     const cat=this.getCatData(r.cat);
     this.showModal('<h3>删除这笔记录？</h3>'
       +'<div class="confirm-rec">'
-      +'<div class="confirm-rec-top"><span class="confirm-rec-cat">'+(r.cat?cat.i+' '+cat.n:'📋 未分类')+'</span>'
+      +'<div class="confirm-rec-top"><span class="confirm-rec-cat">'+(r.cat?cat.i+' '+this.escapeHtml(cat.n):'📋 未分类')+'</span>'
       +'<span class="confirm-rec-amt '+(r.type==='expense'?'expense':'income')+'">'+(r.type==='expense'?'-':'+')+'¥'+Number(r.amt).toFixed(2)+'</span></div>'
       +(r.note?'<div class="confirm-rec-note">'+this.escapeHtml(r.note)+'</div>':'')
       +'<div class="confirm-rec-date">'+this.escapeHtml(r.date)+(r.time?' '+this.escapeHtml(r.time):'')+'</div>'
@@ -4533,7 +4533,7 @@ const App={
       const delay=Math.min(i*50,300);
       legendHtml+='<div class="pie-legend-item" style="animation:staggerFadeUp .4s var(--spring-entrance) both;animation-delay:'+delay+'ms">';
       legendHtml+='<span class="pie-legend-dot" style="background:'+cat.c+'"></span>';
-      legendHtml+='<span class="pie-legend-name">'+cat.i+' '+cat.n+'</span>';
+      legendHtml+='<span class="pie-legend-name">'+cat.i+' '+this.escapeHtml(cat.n)+'</span>';
       legendHtml+='<span class="pie-legend-pct">'+pct+'%</span>';
       legendHtml+='</div>';
     });
@@ -4981,7 +4981,7 @@ const App={
       const catTotal=entries.reduce((s,e)=>s+e[1],0);
       const pct=catTotal>0?(amt/catTotal*100):0;
       const delay=Math.min(i*60,400);
-      return '<div class="ranking-item" style="animation:staggerFadeUp .4s var(--spring-entrance) both;animation-delay:'+delay+'ms"><span class="rank-emoji">'+cat.i+'</span><span class="rank-name">'+cat.n+'</span><span class="rank-amount">¥'+amt.toFixed(2)+'</span><div class="rank-bar-wrap"><div class="rank-bar" style="width:'+pct+'%;background:'+cat.c+'"></div></div></div>';
+      return '<div class="ranking-item" style="animation:staggerFadeUp .4s var(--spring-entrance) both;animation-delay:'+delay+'ms"><span class="rank-emoji">'+cat.i+'</span><span class="rank-name">'+this.escapeHtml(cat.n)+'</span><span class="rank-amount">¥'+amt.toFixed(2)+'</span><div class="rank-bar-wrap"><div class="rank-bar" style="width:'+pct+'%;background:'+cat.c+'"></div></div></div>';
     }).join('');
   },
 

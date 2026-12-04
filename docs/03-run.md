@@ -31,7 +31,7 @@
 
 ## 三、构建复现（可选，供技术评审）
 
-源码仓库：<https://github.com/wangnichen/sui-yin-ji>　发布页：<https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0>
+源码仓库：<https://github.com/wangnichen/sui-yin-ji>　发布页：<https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.1>
 
 ```bash
 git clone https://github.com/wangnichen/sui-yin-ji.git
@@ -53,9 +53,9 @@ export KS_PASS=你的签名密码
 免构建校验发布包：
 
 ```bash
-curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0/SuiYinJi_v4.0.apk
-apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # versionCode='51'
+curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.1/SuiYinJi_v4.1.apk
+apksigner verify --print-certs SuiYinJi_v4.1.apk
+aapt2 dump badging SuiYinJi_v4.1.apk | head -2      # versionCode='52'
 ```
 
 > 签名 keystore 不随仓库分发。评审若需重新构建，请自备 keystore 并替换脚本中的签名参数；不影响对现有 APK 的安装与体验。

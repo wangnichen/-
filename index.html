@@ -773,9 +773,15 @@ body.lg-sdf .ai-orb.hidden-orb{
 body.dk .ai-orb{border-color:rgba(180,172,250,.30)}
 body.lg-lite .ai-orb::before{animation:none;opacity:.5}
 body.doc-hidden .ai-orb::before{animation-play-state:paused}
-/* 弹层打开时页面被遮住：暂停背景极光与悬浮球反光，减少无意义的合成开销 */
+/* 弹层打开时页面被遮住：暂停背景极光、悬浮球反光与页面内全部常驻动画，
+   让合成器只处理弹窗本身——遮罩是全屏 backdrop-filter，底下还在动会每帧重算模糊，
+   低端机上是实打实的掉帧甚至渲染进程崩溃来源 */
 body.modal-open .bg-aurora i,
-body.modal-open .ai-orb::before{animation-play-state:paused}
+body.modal-open .ai-orb::before,
+body.modal-open .page .coin-clock-coin,
+body.modal-open .page .wg-shine,
+body.modal-open .page .btn-primary,
+body.modal-open .page .cat-item.selected{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ai-orb::before{animation:none}}
 @media(max-width:340px){.ai-orb{width:50px;height:50px}}
 /* ===== 液态玻璃悬浮球（参考 AndroidLiquidGlass）=====
@@ -1860,7 +1866,7 @@ body.dk .lg-jelly i{background:radial-gradient(circle,rgba(255,255,255,.16),rgba
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Modal Overlay -->
-  <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this&&!App._crop)App.closeModal()"><!-- 裁切进行中(_crop非空)禁止遮罩误关，防止拖图时指尖滑出丢掉裁切 -->
+  <div class="modal-overlay" id="modalOverlay" onclick="App._overlayTap(event)"><!-- 裁切进行中(_crop非空)禁止遮罩误关，防止拖图时指尖滑出丢掉裁切 -->
     <div class="modal" id="modalContent" onclick="event.stopPropagation()"></div>
   </div>
 </div>
@@ -1947,6 +1953,8 @@ function hexA(hex,a){
   if(!isFinite(n))return 'rgba(142,142,147,'+a+')';
   return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
 }
+// 金额兜底：脏数据（字符串 / undefined / NaN / Infinity）统一当 0，避免 toFixed 抛错中断整段渲染
+function num(v){const n=Number(v);return isFinite(n)?n:0}
 const IC=['salary','gift','invest','refund','other'];
 const MOODS={happy:'😊',neutral:'😐',sad:'😔',hard:'💪',surprise:'🎉',lucky:'🍀',calm:'😌'};
 const EXPENSE_MOODS=[
@@ -2032,7 +2040,11 @@ const App={
     if(raw===null)return def;
     if(raw===this._raw[k]&&this._val[k]!=null)return this._val[k];
     let v;try{v=JSON.parse(raw)}catch(e){v=null}
-    if(v===null||typeof v!=='object')v=def;
+    // 类型校验：默认值是数组就必须真是数组，是对象就必须是普通对象。
+    // 旧版格式 / 手工改库 / 同步冲突会把 {"a":1} 这类值塞进来，
+    // 下游 .filter / .slice / .forEach 会直接抛错，整页渲染中断（白屏假死）
+    if(Array.isArray(def)){if(!Array.isArray(v))v=def;}
+    else if(v===null||typeof v!=='object'||Array.isArray(v))v=def;
     this._raw[k]=raw;this._val[k]=v;
     return v;
   },
@@ -2175,7 +2187,28 @@ const App={
     this.renderHeartbeat();
     this.renderStarMap();
   },
-  getRecords(){return this._load('r',[])},
+  getRecords(){
+    const r=this._load('r',[]);
+    // 记录级净化：数组里混进 null、amt 存成字符串、date 缺失，都会让下游
+    // toFixed / startsWith / recSort 抛错，把整页渲染打断。按原始存储串做签名缓存，
+    // 数据没变就复用上次结果，正常账本零额外开销
+    if(this._recSig===this._raw.r&&this._recs)return this._recs;
+    this._recSig=this._raw.r;
+    let dirty=false;
+    for(let i=0;i<r.length;i++){
+      const x=r[i];
+      if(!x||typeof x!=='object'||typeof x.amt!=='number'||!isFinite(x.amt)||typeof x.date!=='string'||(x.type!=='expense'&&x.type!=='income')){dirty=true;break;}
+    }
+    this._recs=dirty?r.filter(x=>x&&typeof x==='object').map(x=>{
+      const n=Number(x.amt);
+      return Object.assign({},x,{
+        amt:isFinite(n)?n:0,
+        date:typeof x.date==='string'?x.date:'',
+        type:x.type==='income'?'income':'expense',
+      });
+    }):r;
+    return this._recs;
+  },
   saveRecords(r){this._save('r',r)},
   getSettings(){return this._load('s',{budget:0,goals:[]})},
   saveSettings(s){this._save('s',s)},
@@ -3276,7 +3309,11 @@ const App={
     const c=document.getElementById('toastContainer');
     const t=document.createElement('div');
     t.className='toast';
-    t.innerHTML='<span>'+msg+'</span>';
+    // 用 textContent 而不是拼接 innerHTML：备注/分类/订阅名等用户输入会流进 toast，
+    // 逐处 escapeHtml 容易漏（订阅名、心愿名就漏过），这里一次性封死注入面
+    const sp=document.createElement('span');
+    sp.textContent=msg;
+    t.appendChild(sp);
     if(undoLabel&&undoFn){
       const b=document.createElement('button');
       b.className='toast-undo';
@@ -3317,6 +3354,9 @@ const App={
     this._avatarSheet=false;
     o.className='modal-overlay show'+(type==='sheet'?' sheet':'')+(type==='tall'?' tall':'');
     document.body.classList.add('modal-open');
+    // 「点遮罩关闭」的保护时间戳：触摸手势在 pointerup 里打开弹窗（悬浮球、长按菜单等）时，
+    // 浏览器后续合成的 click 会命中刚刚出现的全屏遮罩，导致弹窗开完瞬间被关掉（表现为点一下"闪退"）
+    this._modalOpenTs=Date.now();
     // 清掉上一个弹窗的关闭定时器：closeModal 的 200ms 动画定时器若在开新弹窗后才到点，
     // 会把刚 show 的新弹窗重新摘掉（点遮罩关闭后立刻弹新框的竞态，补齐）
     if(this._modalTimer){clearTimeout(this._modalTimer);this._modalTimer=null;}
@@ -3329,6 +3369,15 @@ const App={
       '<button class="modal-close" onclick="App.closeModal()">✕</button>'+
       '</div><div class="modal-body">'+bodyHtml+'</div>';
     document.body.style.overflow='hidden';
+  },
+  // 遮罩点击关闭：只认「点在遮罩本身」，且弹窗刚打开的一小段时间内忽略——
+  // 触摸流程是 pointerup → 打开弹窗 → 浏览器合成 click，这个 click 会落在新出现的遮罩上，
+  // 不加护栏就会出现「点悬浮球，中枢一闪就退」的假闪退
+  _overlayTap(e){
+    if(e.target!==e.currentTarget)return;
+    if(this._crop)return;
+    if(Date.now()-(this._modalOpenTs||0)<350)return;
+    this.closeModal();
   },
   closeModal(){
     document.body.classList.remove('modal-open');
@@ -4117,7 +4166,7 @@ const App={
     this.saveRecords(records);
     this.haptic('success');
     this._flashQuickChip(id);
-    this.showToast('已记 '+(it.type==='income'?'+':'-')+'¥'+Number(it.amt).toFixed(2)+' · '+this.escapeHtml(it.name));
+    this.showToast('已记 '+(it.type==='income'?'+':'-')+'¥'+Number(it.amt).toFixed(2)+' · '+it.name);
     this.updateTodaySummary();
     this.updateBudgetReminder();
     // 账单页不在这里重建：_save 已让 _ver 失效，切到账单页时会自动重建，
@@ -6795,7 +6844,7 @@ const App={
   },
 
   // ===== 订阅管家：会员/月租/话费这类固定扣款，到期一键入账 =====
-  getSubs(){return this._load('subs',[])},
+  getSubs(){return this._load('subs',[]).map(s=>Object.assign({},s,{amt:num(s.amt)}))},
   saveSubs(v){this._save('subs',v)},
   renderSubsLabel(){
     const el=document.getElementById('subsLabel');
@@ -6903,7 +6952,7 @@ const App={
   // ===== 借还记录：室友 AA、借钱还钱的小账本 =====
   // 独立于主账本：借款不混进收支统计，还清与否单独标记；
   // 顶部汇总「待收回 / 待归还」，一目了然谁欠谁。
-  getLoans(){return this._load('loans',[])},
+  getLoans(){return this._load('loans',[]).map(l=>Object.assign({},l,{amt:num(l.amt)}))},
   saveLoans(v){this._save('loans',v)},
   renderLoansLabel(){
     const el=document.getElementById('loansLabel');
@@ -7076,7 +7125,7 @@ const App={
   // ===== 心愿冷静期：想买的先放一放，到期再决定 =====
   // 把冲动消费变成一次可回看的决定：冷却期内不记账；
   // 到期「还想要」直接入账，「不想要了」累计成「帮你省下」。
-  getWishes(){return this._load('wishes',[])},
+  getWishes(){return this._load('wishes',[]).map(w=>Object.assign({},w,{amt:num(w.amt)}))},
   saveWishes(v){this._save('wishes',v)},
   _wishDaysLeft(w){
     const p=String(w.date||'').split('-');
@@ -8657,8 +8706,20 @@ const App={
     orb.addEventListener('pointerdown',onDown);
     orb.addEventListener('pointermove',onMove);
     orb.addEventListener('pointerup',onUp);
-    orb.addEventListener('pointercancel',onUp);
-    window.addEventListener('resize',()=>apply());      // 旋转/分屏后回到合法区域，保持所在边
+    // 手势被系统取消（页面滚动、来电、多指）不是点击：只复位状态，不开中枢，
+    // 否则手指从球上起手滑动页面会被误判成"点了球"
+    orb.addEventListener('pointercancel',e=>{
+      if(dragging){dragging=false;orb.classList.remove('dragging')}
+      active=false;moved=false;
+      restLight();
+      try{orb.releasePointerCapture(e.pointerId)}catch(_){}
+    });
+    // 旋转/分屏/手机地址栏收缩都会高频触发 resize：用 rAF 合帧，一帧最多重排一次
+    let rzRaf=0;
+    window.addEventListener('resize',()=>{
+      if(rzRaf)return;
+      rzRaf=requestAnimationFrame(()=>{rzRaf=0;apply()});
+    });
     // 滚动时球缩小让路：四个页面容器都是滚动源（scroll 不冒泡，需逐个挂监听）；
     // 全 passive + rAF 合帧节流，只在「未滚动↔滚动中」状态切换时各写一次类，不参与每帧计算
     let scrollT=0;

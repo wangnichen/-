@@ -412,11 +412,29 @@ body.dk .amount-input-wrap input::placeholder{color:#48484C}
 
 .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:18px}
 .cat-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:22px;background:var(--card);border:1px solid var(--border);transition:all .35s var(--spring-bounce);cursor:pointer;animation:catIn .35s var(--spring-soft) both;box-shadow:0 1px 2px rgba(0,0,0,.03)}
-.cat-item .cat-emoji{font-size:26px;line-height:1;transition:transform .35s var(--spring-bounce)}
+/* 图标落在分类色圆盘上：与账单行图标同一视觉语言，整页分类一眼可辨 */
+.cat-disc{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:box-shadow .3s}
+.cat-item .cat-emoji{font-size:23px;line-height:1;transition:transform .35s var(--spring-bounce)}
 .cat-item:active .cat-emoji,.cat-item.selected .cat-emoji{transform:scale(1.15)}
 .cat-item:active,.cat-item.selected{background:var(--glass-bg-strong);border-color:var(--p);transform:scale(.95);box-shadow:0 2px 12px rgba(98,89,214,.15)}
+.cat-item.selected .cat-disc{box-shadow:0 0 0 2px var(--p)}
 @keyframes catIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 .cat-item .cat-name{font-size:11px;color:var(--t2);font-weight:500}
+/* 自定义分类入口：虚线圆盘 + 细体加号，明确是「动作」而不是「又一个分类」 */
+.cat-add{border:1.5px dashed var(--t3);background:transparent;box-shadow:none}
+.cat-add .cat-disc{background:transparent}
+.cat-add .cat-plus{font-size:20px;line-height:1;font-weight:300;color:var(--t3)}
+.cat-add .cat-name{color:var(--t3)}
+.cat-add:active{border-color:var(--p);transform:scale(.95)}
+.cat-add:active .cat-plus,.cat-add:active .cat-name{color:var(--p)}
+body.dk .cat-add{border-color:var(--t3)}
+/* 分类管理：emoji 与颜色选择器 */
+.cc-pick{display:flex;flex-wrap:wrap;gap:7px}
+.cc-emoji{width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:var(--card);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s var(--spring-soft)}
+.cc-emoji.sel{border-color:var(--p);background:var(--glass-bg-strong);box-shadow:0 0 0 2px rgba(98,89,214,.18);transform:scale(1.06)}
+.cc-col{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:all .18s var(--spring-soft)}
+.cc-col.sel{border-color:var(--text);transform:scale(1.15);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--p)}
+.cc-dot{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;vertical-align:-5px}
 /* 备注快捷联想：按当前分类展示最近用过的备注，点一下即填入，减少重复输入 */
 .note-suggest{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}
 .note-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;font-size:12px;color:var(--t2);background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:999px;cursor:pointer;transition:all .18s var(--spring-soft);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1051,6 +1069,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
 @media(max-width:380px){
   .cat-grid{grid-template-columns:repeat(4,1fr);gap:6px}
   .cat-item{padding:8px 2px}
+  .cat-disc{width:36px;height:36px}
   .cat-item .cat-emoji{font-size:20px}
   .amount-input-wrap input{font-size:34px;width:160px}
   /* 顶栏加了秒后变宽：这一档把「北京时间」缩成「北京」，保留完整的时:分:秒 */
@@ -1078,6 +1097,7 @@ body.crop-open .modal::before,body.crop-open .modal::after{display:none}
   .amount-input-wrap input{font-size:30px;width:132px}
   .cat-grid{grid-template-columns:repeat(4,1fr);gap:5px}
   .cat-item{padding:6px 1px;gap:4px;border-radius:20px}
+  .cat-disc{width:32px;height:32px}
   .cat-item .cat-emoji{font-size:18px}
   .bill-item{padding:10px;gap:8px}
   /* 320 宽下「日期 + 时间」同一行会顶出屏幕 46px：日期吃剩余宽度，时间固定 86 */
@@ -1919,6 +1939,14 @@ function recSort(a,b){
   return (b.ts||0)-(a.ts||0);
 }
 function mstr(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,7)}
+// hex → rgba 字符串：给分类图标圆盘算半透明底色（不依赖 color-mix，老 WebView 也认）
+function hexA(hex,a){
+  let h=String(hex||'').replace('#','');
+  if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  const n=parseInt(h,16);
+  if(!isFinite(n))return 'rgba(142,142,147,'+a+')';
+  return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';
+}
 const IC=['salary','gift','invest','refund','other'];
 const MOODS={happy:'😊',neutral:'😐',sad:'😔',hard:'💪',surprise:'🎉',lucky:'🍀',calm:'😌'};
 const EXPENSE_MOODS=[
@@ -2289,6 +2317,7 @@ const App={
         '<div>📊 消费统计</div><div>💎 AI 理财顾问</div>'+
         '<div>🎯 存钱目标</div><div>📷 截图识别</div>'+
         '<div>🧠 文字导入</div><div>🔁 订阅管家</div>'+
+        '<div>🏷️ 自定义分类</div><div>🤝 借还记录</div>'+
         '<div>🏆 成就系统</div><div>📅 消费日历</div>'+
         '</div></div>'+
 
@@ -2297,7 +2326,7 @@ const App={
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11.5px;line-height:1.6;color:var(--t2)">'+
         '<div>⏳ 心愿冷静期</div><div>🧮 AA 分账</div>'+
         '<div>🤝 借还记录</div><div>🔥 连续打卡</div>'+
-        '<div>💡 技巧提示</div><div>🧊 液态玻璃</div>'+
+        '<div>💡 技巧提示</div><div>🏷️ 自定义分类</div>'+
         '</div></div>'+
 
         '<div style="text-align:center;font-size:11px;color:var(--t3);line-height:1.6;padding:0">'+
@@ -3036,6 +3065,7 @@ const App={
     '💡 点一下这条，就能看下一条',
     '🤝 借钱、AA 去「我的 → 借还记录」',
     '🧮 聚餐分账：「我的 → AA 分账」',
+    '🏷️ 分类不够用？记账页点「＋」建自定义分类',
     '⏳ 想剁手先放「心愿冷静期」几天',
     '🔁 会员月租用「订阅管家」一键记账',
     '📊 统计页右上可切「列表 / 组件」',
@@ -3430,14 +3460,23 @@ const App={
     c.innerHTML=amts.map(a=>'<button onclick="App.addQuickAmount('+a+')">+'+a+'</button>').join('');
   },
   renderCatGrid(){
-    const cats=this.curType==='expense'?EC:IC;
+    const isExp=this.curType==='expense';
+    const cats=isExp?EC:IC;
     const c=document.getElementById('catGrid');
-    let html='';
-    cats.forEach((k,i)=>{
-      const cat=CATS.find(x=>x.k===k);
-      const delay=i*30;
-      html+='<div class="cat-item'+(this.curCat===k?' selected':'')+'" style="animation-delay:'+delay+'ms" onclick="App.toggleCat(\''+k+'\')"><span class="cat-emoji">'+cat.i+'</span><span class="cat-name">'+cat.n+'</span></div>';
-    });
+    const dk=document.body.classList.contains('dk');
+    let html='';let i=0;
+    // 图标落在分类色圆盘上——与账单行的图标语言一致，整页更成体系
+    const tile=(cat,key)=>{
+      const delay=i++*30;
+      return '<div class="cat-item'+(this.curCat===key?' selected':'')+'" style="animation-delay:'+delay+'ms" onclick="App.toggleCat(\''+key+'\')">'
+        +'<span class="cat-disc" style="background:'+hexA(cat.c,dk?.24:.13)+'"><span class="cat-emoji">'+cat.i+'</span></span>'
+        +'<span class="cat-name">'+this.escapeHtml(cat.n)+'</span></div>';
+    };
+    cats.forEach(k=>{const cat=CATS.find(x=>x.k===k);if(cat)html+=tile(cat,k)});
+    if(isExp){
+      this.getCustomCats().forEach(cat=>{html+=tile(cat,cat.k)});
+      html+='<div class="cat-item cat-add" style="animation-delay:'+(i*30)+'ms" onclick="App.showCatManager()" title="自定义分类"><span class="cat-disc"><span class="cat-plus">＋</span></span><span class="cat-name">自定义</span></div>';
+    }
     c.innerHTML=html;
   },
   toggleCat(k){this.selectCat(this.curCat===k?null:k)},   // 再点一下已选中的分类＝取消（回到不分类）
@@ -3458,7 +3497,12 @@ const App={
     // 分类表是静态常量：建一次索引，避免每条记录都线性 find（账单列表长时是 O(n×分类数)）
     let m=this._catIdx;
     if(!m){m=this._catIdx={};CATS.forEach(c=>{m[c.k]=c});}
-    return m[k]||m.other||CATS.find(c=>c.k==='other');
+    if(m[k])return m[k];
+    // 自定义分类：列表小（≤12），静态索引未命中时线性找一次；
+    // _load 有原文缓存，重复调用不重复解析 JSON
+    const cc=this.getCustomCats();
+    for(let i=0;i<cc.length;i++)if(cc[i].k===k)return cc[i];
+    return m.other||CATS.find(c=>c.k==='other');
   },
   // 按分类汇总金额：未分类（cat 为空）的记录不进入分类统计，
   // 这样饼图/排行/时光/星图/AI报告里都不会出现"其他"或空白分类
@@ -3491,6 +3535,109 @@ const App={
     this.haptic('select');
   },
 
+  // ===== 自定义分类（支出）=====
+  // 只增不改内置分类：自定义项独立存 xzb_ccats，getCatData 未命中静态表时回退到这里，
+  // 于是账单行、筛选标签、饼图/排行/时光/星图、AI 报告、CSV 全链路自动认识新分类。
+  getCustomCats(){return this._load('ccats',[])},
+  saveCustomCats(v){this._save('ccats',v)},
+  showCatManager(){
+    const cc=this.getCustomCats();
+    const recs=this.getRecords();
+    const esc=v=>this.escapeHtml(String(v==null?'':v));
+    const rows=cc.map(cat=>{
+      const n=recs.filter(r=>r.cat===cat.k).length;
+      return '<div class="sub-row"><div class="sub-main">'
+        +'<div class="sub-name"><span class="cc-dot" style="background:'+hexA(cat.c,.18)+';color:'+cat.c+'">'+cat.i+'</span> '+esc(cat.n)+'</div>'
+        +'<div class="sub-meta">'+(n?n+' 笔账目使用':'还没有账目用它')+'</div></div>'
+        +'<div class="sub-actions">'
+        +'<button type="button" class="sub-btn" onclick="App.showCatForm(\''+cat.k+'\')">改</button>'
+        +'<button type="button" class="sub-btn" onclick="App.delCustomCat(\''+cat.k+'\')">删</button>'
+        +'</div></div>';
+    }).join('');
+    const html='<h3>自定义分类</h3>'
+      +'<p style="font-size:12px;color:var(--t2);line-height:1.65;margin:0 0 4px">给支出加专属分类（宠物、旅行、恋爱……）。记账、统计、筛选、AI 报告都会认它。</p>'
+      +(cc.length?rows:'<p style="font-size:13px;color:var(--t3);padding:16px 0">还没有自定义分类，新建一个试试</p>')
+      +'<button class="btn-primary" style="margin-top:14px;background:var(--p)" onclick="App.showCatForm()">＋ 新建分类</button>';
+    this.showModal(html,'tall');
+  },
+  showCatForm(k){
+    const cat=k?this.getCustomCats().find(x=>x.k===k):null;
+    const EMO=['🐱','🐶','✈️','🚲','💊','🎸','📚','⚽️','🏋️','💄','🎂','🧸','🛋️','💡','📱','💻','🎬','🍺','☕️','🧾','🌸','💍','🚗','🎮'];
+    const COLS=['#ec407a','#ab47bc','#5c6bc0','#26a69a','#9ccc65','#ffa726','#8d6e63','#607d8b'];
+    const cur=cat?cat.i:'🐱';
+    const curC=cat?cat.c:'#5c6bc0';
+    const html='<h3>'+(cat?'编辑分类':'新建分类')+'</h3>'
+      +'<div class="qf-row"><label>名称</label><input id="ccName" type="text" maxlength="6" placeholder="如：宠物" value="'+(cat?this.escapeHtml(cat.n):'')+'"></div>'
+      +'<div class="m-field"><div class="m-lbl">图标</div><div class="cc-pick" id="ccEmoji">'
+      +EMO.map(e=>'<button type="button" class="cc-emoji'+(e===cur?' sel':'')+'" onclick="App._ccPick(this,\'ccEmoji\')">'+e+'</button>').join('')
+      +'</div></div>'
+      +'<div class="m-field" style="margin-top:12px"><div class="m-lbl">颜色</div><div class="cc-pick" id="ccCol">'
+      +COLS.map(c=>'<button type="button" class="cc-col'+(c===curC?' sel':'')+'" data-c="'+c+'" style="background:'+c+'" onclick="App._ccPick(this,\'ccCol\')"></button>').join('')
+      +'</div></div>'
+      +'<button class="btn-primary" style="margin-top:16px" onclick="App.saveCatForm(\''+(k||'')+'\')">保存</button>';
+    this.showModal(html,'tall');
+  },
+  _ccPick(btn,group){
+    document.querySelectorAll('#'+group+' button').forEach(b=>b.classList.remove('sel'));
+    btn.classList.add('sel');
+    this.haptic('select');
+  },
+  saveCatForm(k){
+    const nameEl=document.getElementById('ccName');
+    const emojiSel=document.querySelector('#ccEmoji .sel');
+    const colSel=document.querySelector('#ccCol .sel');
+    const name=nameEl?nameEl.value.trim():'';
+    if(!name){this.showToast('请填分类名');return}
+    if(name.length>6){this.showToast('分类名最多 6 个字');return}
+    const emoji=emojiSel?emojiSel.textContent:'🐱';
+    const col=colSel?colSel.getAttribute('data-c'):'#5c6bc0';
+    const cc=this.getCustomCats();
+    if(k){
+      const x=cc.find(c=>c.k===k);
+      if(x){x.n=name;x.i=emoji;x.c=col;}
+    }else{
+      if(cc.length>=12){this.showToast('最多 12 个自定义分类');return}
+      cc.push({k:'c'+Date.now(),n:name,i:emoji,c:col});
+    }
+    this.saveCustomCats(cc);
+    this.closeModal();
+    this.showToast('已保存');
+    this.renderCatGrid();
+    if(this.curPage==='bills')this.renderBills();
+    else if(this.curPage==='stats')this.renderStats();
+    setTimeout(()=>this.showCatManager(),250);
+  },
+  delCustomCat(k){
+    const cat=this.getCustomCats().find(x=>x.k===k);
+    if(!cat)return;
+    const n=this.getRecords().filter(r=>r.cat===k).length;
+    if(n>0){
+      this.showModal('<h3>删除「'+this.escapeHtml(cat.n)+'」？</h3>'
+        +'<p style="font-size:13px;color:var(--t2);line-height:1.7">还有 '+n+' 笔账目用它。删除后这些账目会变成未分类，金额与统计不受影响。</p>'
+        +'<div class="confirm-actions"><button type="button" class="confirm-cancel" onclick="App.closeModal()">取消</button>'
+        +'<button type="button" class="confirm-ok" onclick="App.doDelCustomCat(\''+k+'\')">仍要删除</button></div>');
+      return;
+    }
+    this.doDelCustomCat(k);
+  },
+  doDelCustomCat(k){
+    this.saveCustomCats(this.getCustomCats().filter(x=>x.k!==k));
+    if(this.curCat===k)this.selectCat(null);
+    // 关联账目改为未分类：宁可留金额丢标签，也不让脏分类键散落在账本里
+    const rs=this.getRecords();
+    if(rs.some(r=>r.cat===k)){
+      rs.forEach(r=>{if(r.cat===k)r.cat=''});
+      this.saveRecords(rs);
+    }
+    this.closeModal();
+    this.showToast('已删除');
+    this.renderCatGrid();
+    if(this.filterKey===k)this.filterKey='all';
+    if(this.curPage==='bills')this.renderBills();
+    else if(this.curPage==='stats')this.renderStats();
+    setTimeout(()=>this.showCatManager(),250);
+  },
+
   submitRecord(){
     // 防连点：双击/狂点会瞬间记入两笔同额账单，用时间戳节流 400ms
     const nowTs=Date.now();
@@ -3498,9 +3645,13 @@ const App={
     this._lastSubmitTs=nowTs;
     const amt=parseFloat(document.getElementById('inputAmount').value);
     if(!amt||amt<=0){this.haptic('error');this.showToast('请输入金额');return}
+    // 上限兜底：粘贴/误触可能带进 1e21 这类值，toFixed 会拉成一长串脏数字
+    if(amt>1e10){this.haptic('error');this.showToast('金额太大了，确认一下再记');return}
+    // 统一到分：1.999 这类多小数位输入存成 2.00，统计合计与显示不再差半分
+    const amtR=Math.round(amt*100)/100;
     // 分类非必选：不选就存空值（未分类），展示端一律不显示分类，也不再归入「其他」
     const cat=this.curCat||'';
-    const date=document.getElementById('inputDate').value;
+    const date=document.getElementById('inputDate').value||dstr(new Date());
     const note=document.getElementById('inputNote').value.trim();
     const timeEl=document.getElementById('inputTime');
     const recordTime=timeEl&&timeEl.value?timeEl.value:new Date().toTimeString().slice(0,5);
@@ -3510,7 +3661,7 @@ const App={
     if(this.editId!==null){
       const idx=records.findIndex(r=>r.id===this.editId);
       if(idx>=0){
-        records[idx]={...records[idx],amt,cat,date,note,type:this.curType,mood:this.curMood,time:recordTime};
+        records[idx]={...records[idx],amt:amtR,cat,date,note,type:this.curType,mood:this.curMood,time:recordTime};
         this.saveRecords(records);
         // 商户分类记忆：用户改过的分类记下来，下次同一商户自动套用
         if(note&&cat)this.learnMerchant(note,cat);
@@ -3520,7 +3671,7 @@ const App={
       this.editId=null;
       document.getElementById('btnSubmit').textContent='记一笔';
     }else{
-      const record={id:'r_'+ts,amt,cat,date,note,type:this.curType,mood:this.curMood,time:recordTime,ts};
+      const record={id:'r_'+ts,amt:amtR,cat,date,note,type:this.curType,mood:this.curMood,time:recordTime,ts};
       records.push(record);
       this.saveRecords(records);
       if(note&&cat)this.learnMerchant(note,cat);
@@ -3640,13 +3791,15 @@ const App={
       filtered=filtered.filter(r=>r.cat===filterKey);
     }
 
-    // Render filters —— 标签组是静态的（全部/今天/本周/本月 + 分类常量），
-    // 只在首次构建一次 DOM；之后每次渲染只切换 active 类，
-    // 旧版搜索/筛选时每敲一个字都 innerHTML 重建整组标签（性能优化）
+    // Render filters —— 标签组 = 固定档 + 内置分类 + 自定义分类。
+    // 只在首次或自定义分类变化时重建 DOM，其余渲染只切换 active 类
+    // （旧版搜索/筛选时每敲一个字都 innerHTML 重建整组标签，已修）
     const ft=document.getElementById('filterTags');
-    if(!this._ftBuilt){
-      this._ftBuilt=true;
-      const allCats=[...EC,...IC.filter(k=>!EC.includes(k))];
+    const ccKeys=this.getCustomCats().map(c=>c.k);
+    const ftSig=ccKeys.join(',');
+    if(!this._ftBuilt||this._ftSig!==ftSig){
+      this._ftBuilt=true;this._ftSig=ftSig;
+      const allCats=[...EC,...ccKeys,...IC.filter(k=>!EC.includes(k)&&!ccKeys.includes(k))];
       const uniqueCats=[...new Set(allCats)];
       ft.innerHTML='<button class="filter-tag" data-key="all" onclick="App.filterKey=\'all\';App.renderBills()">全部</button>'+
         '<button class="filter-tag" data-key="today" onclick="App.filterKey=\'today\';App.renderBills()">今天</button>'+

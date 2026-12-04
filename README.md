@@ -33,6 +33,7 @@
 - **借还记录**：室友 AA、朋友借钱的独立小账本，借出/借入分开记、按天汇总「待收回 / 待归还」，还清一键结清，与日常收支互不混淆
 - **AA 分账**：输入总额、人数、附加费，实时算出每人应付；「只记我这份」直接入账，「我垫付了」顺手生成借出记录——聚餐、合租、拼单不用再手算
 - **心愿冷静期**：想买的东西先放进冷却期（3/7/14/30 天），到期再决定——「还想要」一键记支出，「不想要了」累计成「帮你省下 ¥X」，把冲动消费变成可回看的决定
+- **自定义分类**：记账页分类网格末尾「＋」建专属分类（宠物、旅行、恋爱…），名称/图标/颜色自选，上限 12 个；账单、筛选、饼图、AI 报告、CSV 全链路自动生效，删除时关联账目自动转未分类
 - **技巧提示轮播**：记账页支出/收入与时钟之间一条窄提示，18 条功能入口小贴士，4.6 秒自动切换、点击立换；擦除/左右滑/上下滑/缩放/3D 翻页五种动画轮换，离开页面自动暂停
 - **连续记账打卡**：碎银时钟实时显示「🔥连续 N 天」，数据不变不重算（与今日支出同键缓存）
 - **月度战报**：AI 报告一键生成 600×900 分享卡，含收支、结余、支出 TOP3、最该做的一件事与最大一笔，可保存 PNG 分享
@@ -41,6 +42,7 @@
 - **快捷记账条**：把「吹头发 ¥30」「午饭 ¥15」这类固定开销做成「记一笔」上方的宽卡双列，一眼可见、点一下就记一笔（带按压缩放 + 高亮反馈）；右上角「管理」可逐条增删，不再藏在折叠面板里
 - **本地自动快照**：每天自动留一份含账本/预算/资料的完整快照，滚动保留 7 天；恢复前再存一份「恢复前快照」，误删或换机都能一键回滚，数据全程不出设备
 - **液态玻璃 UI**：SDF 位移场实时重采样背景 → 透镜扭曲 + 三通道色散彩边 + 菲涅尔边缘高光 + 按压弹簧形变，覆盖 Dock/弹层/toast；v5 再加背景纵深（固定渐变 + 天光 + 收敛层）、`lg-lite` 低配档（模糊 14→9px、砍两层常驻玻璃）、极光动画前后台暂停；v6 把全站圆角提升到「卡片 26px / 弹层 30px / Dock 32px」的大 R 角体系，并在 ≥700×640 的桌面/大平板上呈现 44px 圆角的悬浮屏。启动 2.5s 后 32 帧帧耗时门控，低端机自动降级为普通毛玻璃。原理与调参见 [液态玻璃实现说明](docs/glass.md)、[设备适配与性能说明](docs/performance.md)
+- **分类图标圆盘**：记账页分类图标落在分类色半透明圆盘上，与账单行图标同一视觉语言；选中加主题色描边，整页分类一眼可辨
 - **iOS 式视觉**：靛紫主色 `#6259D6` + `#F2F2F7` 分组背景 + 实心白卡 + 淡紫描边；深色用冷黑底 `#0C0C12` / 紫调卡片 `#1A1A21` / 提亮主色 `#8B82F0`
 - **手感细节**：果冻 Dock 滑块、支出/收入滑块 1:1 跟手拖动、横滑方向锁定（弧度手势容错）、过中线触觉反馈
 - **其他**：深浅色自动秒切、本地时间碎银时钟（零外部请求）、CSV 导入导出、头像裁剪
@@ -55,15 +57,15 @@
 | 材料 | 位置 | 说明 |
 | --- | --- | --- |
 | 网页版（可直接运行） | [`index.html`](index.html) | 单文件，双击或用本地 http 打开 |
-| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 53，内置端侧模型，约 487MB |
+| Android 安装包 | [Release v4.0 附件](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) `SuiYinJi_v4.0.apk` | versionCode 54，内置端侧模型，约 487MB |
 | 构建脚本 | [`build_apk.sh`](build_apk.sh) | 无 Gradle，aapt2 → javac → d8 → apksigner 四步完成 |
 | 提交说明 | [`docs/00-guide.md`](docs/00-guide.md) | 官方要求对照、材料清单、提交前检查 |
 | 技术文档 | [`docs/tech.pdf`](docs/tech.pdf) | 架构、核心实现、端侧 AI、Prompt 与 AI 协同、可复现性、工程化 |
 | 复现性声明 | [`docs/07-reproduce.md`](docs/07-reproduce.md) | 环境、依赖清单、环境变量模板、复现步骤与一致性校验 |
-| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十二个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
+| AI 协同对话记录 | [`docs/06-ai-log.md`](docs/06-ai-log.md) | 十三个完整迭代：原始 Prompt、AI 输出、纠偏与验证 |
 | 性能与适配 | [`docs/performance.md`](docs/performance.md) | 适配断点、性能预算、降级策略与实测数据 |
 | 演示脚本 | [`docs/05-script.md`](docs/05-script.md) | 5 分钟解说词（3 分钟功能 + 2 分钟 AI 协同），字幕见 [`demo/subtitle.srt`](demo/subtitle.srt) |
-| 截图 | [`screenshots/`](screenshots/) | 十二张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还 / AA 分账 / 心愿冷静期 / 订阅管家 / 战报） |
+| 截图 | [`screenshots/`](screenshots/) | 十三张 390×844 界面截图（欢迎页 / 浅色 / 深色 / AI 中枢 / 借还 / AA 分账 / 心愿冷静期 / 分类管理 / 订阅管家 / 战报） |
 
 ## 10 分钟复现指南
 
@@ -99,7 +101,7 @@ export KS_PASS=你的keystore密码
 adb install suiyinji.apk
 ```
 
-### 方式三：直接用发布包（无需构建）
+### 方式三：直接用 V4.0.zip（无需构建）
 
 不想装 JDK / Android SDK 的话，[Release v4.0](https://github.com/wangnichen/sui-yin-ji/releases/tag/v4.0-national) 已提供构建好的产物：
 
@@ -109,14 +111,14 @@ curl -LO https://github.com/wangnichen/sui-yin-ji/releases/download/v4.0-nationa
 
 # 2. 校验签名与版本号
 apksigner verify --print-certs SuiYinJi_v4.0.apk
-aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='53'
+aapt2 dump badging SuiYinJi_v4.0.apk | head -2      # 应显示 versionCode='54'
 
 # 3. 校验「包内页面 = 仓库页面」（防传输损坏 / 确认构建一致）
 unzip -p SuiYinJi_v4.0.apk assets/index.html | md5sum
 md5sum index.html                                  # 两行应完全一致
 ```
 
-网页版同理：直接打开 Release 里的 `SuiYinJi_v4.0_web.html`，或解压 `SuiYinJi_v4.0_release.zip` 按目录取用（`apk/`、`web/`、`docs/`、`screenshots/`、`demo/`、`source/`）。
+网页版同理：直接打开 Release 里的 `SuiYinJi_v4.0_web.html`，或解压 `V4.0.zip` 按目录取用（`apk/`、`web/`、`docs/`、`screenshots/`、`demo/`、`source/`）。
 
 > **从 v3.6 升级注意**：v4.0 起使用全新构建签名（旧 keystore 已不可用），与 v3.6 的签名不同。Android 不允许签名变化的覆盖安装，请先卸载旧版再安装 v4.0。账本数据存在应用私有目录，卸载会一并删除，请在卸载前于「我的 → 数据备份与恢复」导出备份或复制账本 JSON，装好新版后再导入。
 
